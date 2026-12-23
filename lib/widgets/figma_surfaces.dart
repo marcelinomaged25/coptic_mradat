@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Clean pure white (#FFFFFF) canvas matching the Figma eCommerce template.
+/// Clean flat liturgical canvas — zero gradients, zero shadows.
 class FigmaBackdrop extends StatelessWidget {
   const FigmaBackdrop({super.key, required this.child});
-
   final Widget child;
 
   @override
@@ -17,99 +16,95 @@ class FigmaBackdrop extends StatelessWidget {
   }
 }
 
-/// Crisp minimalist bordered card (#FFFFFF with 1px #EAEAEA hairline) from the Figma eCommerce UI.
+/// Hairline-bordered rounded card surface (no shadows, no gradients).
 class FigmaGlassCard extends StatelessWidget {
   const FigmaGlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.borderRadius = 16,
+    this.borderRadius = 20,
+    this.onTap,
+    this.borderColor,
+    this.backgroundColor,
     this.highlighted = false,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double borderRadius;
+  final VoidCallback? onTap;
+  final Color? borderColor;
+  final Color? backgroundColor;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final radius = BorderRadius.circular(borderRadius);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: backgroundColor ?? (highlighted ? p.activeTint : p.cardSurface),
+        borderRadius: radius,
+        border: Border.all(
+          color: borderColor ?? (highlighted ? p.gold : p.border),
+          width: highlighted ? 1.4 : 1,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: onTap != null
+            ? InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: Padding(padding: padding, child: child),
+              )
+            : Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
+/// Hairline dark or gold action container (no shadows, no gradients).
+class FigmaGradientCard extends StatelessWidget {
+  const FigmaGradientCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.borderRadius = 22,
     this.onTap,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
-  final bool highlighted;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final radius = BorderRadius.circular(borderRadius);
 
     return Container(
       decoration: BoxDecoration(
-        color: highlighted ? p.creamTint : p.cardSurface,
-        borderRadius: BorderRadius.circular(borderRadius),
+        color: p.cardStart,
+        borderRadius: radius,
         border: Border.all(
-          color: highlighted ? p.primaryDark : p.border,
-          width: highlighted ? 1.3 : 1,
+          color: p.isDark ? p.gold.withValues(alpha: 0.45) : p.cardStart,
+          width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: p.shadowColor,
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(borderRadius),
-          onTap: onTap,
-          child: Padding(
-            padding: padding,
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// High-contrast #292526 dark card matching the Figma primary action buttons & dark accents.
-class FigmaSlopedCard extends StatelessWidget {
-  const FigmaSlopedCard({
-    super.key,
-    required this.child,
-    this.onTap,
-    this.height,
-    this.highlighted = false,
-    this.accentColor,
-  });
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final double? height;
-  final bool highlighted;
-  final Color? accentColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final fill = accentColor ?? (p.isDark ? p.cardSurface : p.primaryDark);
-
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: p.border, width: p.isDark ? 1 : 0),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-            child: child,
-          ),
-        ),
+        borderRadius: radius,
+        child: onTap != null
+            ? InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: Padding(padding: padding, child: child),
+              )
+            : Padding(padding: padding, child: child),
       ),
     );
   }

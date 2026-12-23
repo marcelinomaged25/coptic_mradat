@@ -27,9 +27,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/mardat.json
+    - assets/data/guide_charts.json
     - assets/data/xopoc/
     - assets/audio/
-    - assets/images/
+    - assets/images/app_icon.png
 
   fonts:
     - family: IBMPlexSansArabic

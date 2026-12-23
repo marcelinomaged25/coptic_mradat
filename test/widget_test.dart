@@ -1,3 +1,4 @@
+import 'package:coptic_mradat/data/guide_charts_repository.dart';
 import 'package:coptic_mradat/data/mardat_repository.dart';
 import 'package:coptic_mradat/data/xopoc_repository.dart';
 import 'package:coptic_mradat/main.dart';
@@ -119,6 +120,15 @@ void main() {
     expect(enc.length, 7);
     final popes = enc.firstWhere((t) => t.id == 'ag_copticpops');
     expect(popes.entries.length, 119);
+
+    final charts = await GuideChartsRepository().loadCharts();
+    expect(charts.length, 12);
+    expect(charts.first.title, 'ترتيب تسبحة العشية');
+    expect(charts.last.title, 'الأعياد السيدية الكبرى والصغرى');
+    expect(
+      charts.every((c) => c.searchableText.trim().isNotEmpty),
+      isTrue,
+    );
   });
 
   testWidgets(

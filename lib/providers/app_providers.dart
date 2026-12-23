@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/guide_charts_repository.dart';
 import '../data/xopoc_repository.dart';
+import '../models/guide_chart_models.dart';
 import '../models/mardat_models.dart';
 import '../models/xopoc_models.dart';
 import '../services/audio_handler.dart';
@@ -284,5 +286,13 @@ final encyclopediaProvider = FutureProvider<List<EncyclopediaTopic>>((ref) {
 
 final servicesProvider = FutureProvider<List<ChurchService>>((ref) {
   return ref.watch(xopocRepositoryProvider).loadServices();
+});
+
+final guideChartsRepositoryProvider = Provider<GuideChartsRepository>((ref) {
+  return GuideChartsRepository();
+});
+
+final guideChartsProvider = FutureProvider<List<GuideChart>>((ref) {
+  return ref.watch(guideChartsRepositoryProvider).loadCharts();
 });
 

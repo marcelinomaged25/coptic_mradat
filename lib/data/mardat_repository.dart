@@ -31,7 +31,6 @@ class MardatRepository {
       // Fallback for test environments without a generated AssetManifest.
       availableAssets = {
         for (final it in items) it.assetPath,
-        for (final t in topics) t.assetPath,
       };
     }
 

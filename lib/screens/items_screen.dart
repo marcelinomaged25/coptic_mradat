@@ -19,18 +19,27 @@ class ItemsScreen extends ConsumerStatefulWidget {
     super.key,
     this.section,
     this.favouritesOnly = false,
+    this.initialQuery = '',
   });
 
   final RiteSection? section;
   final bool favouritesOnly;
+  final String initialQuery;
 
   @override
   ConsumerState<ItemsScreen> createState() => _ItemsScreenState();
 }
 
 class _ItemsScreenState extends ConsumerState<ItemsScreen> {
-  final _searchController = TextEditingController();
-  String _query = '';
+  late final TextEditingController _searchController;
+  late String _query;
+
+  @override
+  void initState() {
+    super.initState();
+    _query = widget.initialQuery;
+    _searchController = TextEditingController(text: widget.initialQuery);
+  }
 
   @override
   void dispose() {
