@@ -79,10 +79,10 @@ class AbsolemodyScreen extends ConsumerWidget {
                                   const SizedBox(height: 8),
                                   Text(
                                     '${toArabicIndic(book.days.length)} أقسام وأيام · ${toArabicIndic(book.totalItems)} لحناً',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontFamily: AppTheme.uiFont,
                                       fontSize: 13,
-                                      color: Color(0xCCEBEBF5),
+                                      color: Colors.white.withValues(alpha: 0.9),
                                     ),
                                   ),
                                 ],

@@ -3,7 +3,15 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 
-/// Clean Figma-styled header with RTL back button, white typography, and optional search bar.
+enum HeaderBannerTone {
+  sky,
+  gold,
+  goldSky,
+  sandstone,
+}
+
+/// Signature curved-bottom header banner (rounded-b-[32px]) from the Coptic Figma design,
+/// with circular translucent back button and optional search bar inside.
 class EditorialHeader extends StatelessWidget {
   const EditorialHeader({
     super.key,
@@ -14,6 +22,7 @@ class EditorialHeader extends StatelessWidget {
     this.trailing,
     this.bottom,
     this.showGoldRule = false,
+    this.tone = HeaderBannerTone.sky,
   });
 
   final String title;
@@ -23,18 +32,48 @@ class EditorialHeader extends StatelessWidget {
   final Widget? trailing;
   final Widget? bottom;
   final bool showGoldRule;
+  final HeaderBannerTone tone;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
-    return Padding(
+    final List<Color> gradientColors = switch (tone) {
+      HeaderBannerTone.gold => [p.gold, p.goldDark],
+      HeaderBannerTone.goldSky => [p.skyBlue, p.gold],
+      HeaderBannerTone.sandstone => [p.sandstone, p.sandstoneDark],
+      HeaderBannerTone.sky => [p.skyBlue, p.skyBlueDark],
+    };
+
+    final bool lightText =
+        tone != HeaderBannerTone.sandstone || p.isDark;
+    final fgColor = lightText ? Colors.white : p.ink;
+    final subColor = lightText
+        ? Colors.white.withValues(alpha: 0.88)
+        : p.inkSecondary;
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: gradientColors,
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+        boxShadow: [
+          BoxShadow(
+            color: p.shadowColor,
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       padding: const EdgeInsets.fromLTRB(
         AppTheme.pageMargin,
         14,
         AppTheme.pageMargin,
-        12,
+        18,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,21 +87,22 @@ class EditorialHeader extends StatelessWidget {
                   button: true,
                   label: 'رجوع',
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(20),
                     onTap: onBack ?? () => Navigator.of(context).maybePop(),
                     child: Container(
-                      width: 38,
-                      height: 38,
+                      width: 40,
+                      height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: p.glassFill,
-                        border: Border.all(color: p.glassBorder, width: 1),
-                        borderRadius: BorderRadius.circular(12),
+                        shape: BoxShape.circle,
+                        color: lightText
+                            ? Colors.white.withValues(alpha: 0.24)
+                            : p.cardSurface.withValues(alpha: 0.65),
                       ),
                       child: CopticIcon(
                         CopticSvgs.backRtl,
                         size: 20,
-                        color: p.ink,
+                        color: fgColor,
                       ),
                     ),
                   ),
@@ -77,7 +117,7 @@ class EditorialHeader extends StatelessWidget {
                       Text(
                         kicker!,
                         style: textTheme.labelSmall?.copyWith(
-                          color: p.cyanAccent,
+                          color: subColor,
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
@@ -87,7 +127,7 @@ class EditorialHeader extends StatelessWidget {
                     ],
                     Text(
                       title,
-                      style: textTheme.headlineMedium,
+                      style: textTheme.headlineMedium?.copyWith(color: fgColor),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

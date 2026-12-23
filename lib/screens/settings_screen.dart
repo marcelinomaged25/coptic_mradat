@@ -42,12 +42,12 @@ class SettingsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(18),
                   child: _SettingBlock(
                     title: 'المظهر',
-                    subtitle: 'ليلي بنفسجي داكن أو نهاري فاتح',
+                    subtitle: 'ورق دافئ وذهبي للنهار أو ليلي هادئ',
                     child: _SegmentedChoice<ThemeMode>(
                       value: settings.themeMode,
                       items: const [
-                        (label: 'داكن', value: ThemeMode.dark),
                         (label: 'فاتح', value: ThemeMode.light),
+                        (label: 'داكن', value: ThemeMode.dark),
                         (label: 'تلقائي', value: ThemeMode.system),
                       ],
                       onChanged: settingsNotifier.setThemeMode,

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +8,7 @@ import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
 import 'fade_route.dart';
 
-/// Floating frosted-glass mini-player that expands into the full PlayerScreen.
+/// Floating white mini-player card with liturgical gold circular play button & progress line.
 class MiniPlayerBar extends ConsumerWidget {
   const MiniPlayerBar({super.key});
 
@@ -35,148 +33,127 @@ class MiniPlayerBar extends ConsumerWidget {
       child: Hero(
         tag: 'mardat_player_surface',
         flightShuttleBuilder: (context, _, _, _, _) => Material(
-          color: p.bgBottom,
+          color: p.bgCanvas,
           child: const SizedBox.expand(),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    expandPlayerRoute(context, const PlayerScreen()),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: [
-                        p.cardStart.withValues(alpha: 0.92),
-                        p.cardEnd.withValues(alpha: 0.95),
+        child: Container(
+          decoration: BoxDecoration(
+            color: p.cardSurface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: p.border, width: 0.9),
+            boxShadow: [
+              BoxShadow(
+                color: p.shadowColor,
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).push(
+                  expandPlayerRoute(context, const PlayerScreen()),
+                );
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        Semantics(
+                          button: true,
+                          label: snapshot.isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(22),
+                            onTap: snapshot.audioMissing
+                                ? null
+                                : () {
+                                    if (snapshot.isPlaying) {
+                                      handler.pause();
+                                    } else {
+                                      handler.play();
+                                    }
+                                  },
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: p.gold,
+                              ),
+                              child: CopticIcon(
+                                snapshot.isPlaying
+                                    ? CopticSvgs.pause
+                                    : CopticSvgs.play,
+                                size: 18,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                item.title,
+                                style:
+                                    textTheme.titleMedium?.copyWith(fontSize: 14),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                snapshot.audioMissing
+                                    ? 'التسجيل غير متوفر'
+                                    : (snapshot.sectionTitle ?? 'مردات الشماس'),
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: snapshot.audioMissing
+                                      ? p.oxblood
+                                      : p.inkSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            formatDurationLatin(snapshot.position),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: p.goldDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      width: 1,
-                    ),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                  Stack(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          children: [
-                            // Glowing circular play/pause button
-                            Semantics(
-                              button: true,
-                              label: snapshot.isPlaying
-                                  ? 'إيقاف مؤقت'
-                                  : 'تشغيل',
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(22),
-                                onTap: snapshot.audioMissing
-                                    ? null
-                                    : () {
-                                        if (snapshot.isPlaying) {
-                                          handler.pause();
-                                        } else {
-                                          handler.play();
-                                        }
-                                      },
-                                child: Container(
-                                  width: 40,
-                                  height: 40,
-                                  alignment: Alignment.center,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white,
-                                  ),
-                                  child: CopticIcon(
-                                    snapshot.isPlaying
-                                        ? CopticSvgs.pause
-                                        : CopticSvgs.play,
-                                    size: 18,
-                                    color: const Color(0xFF48319D),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    item.title,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontSize: 14,
-                                      color: Colors.white,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    snapshot.audioMissing
-                                        ? 'التسجيل غير متوفر'
-                                        : (snapshot.sectionTitle ??
-                                            'مردات الشماس'),
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color: snapshot.audioMissing
-                                          ? const Color(0xFFFF9BB0)
-                                          : const Color(0xB3EBEBF5),
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Text(
-                                formatDurationLatin(snapshot.position),
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: p.cyanAccent,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Bottom progress line
-                      Stack(
-                        children: [
-                          Container(
-                            height: 2.5,
-                            color: Colors.white.withValues(alpha: 0.14),
-                          ),
-                          FractionallySizedBox(
-                            widthFactor: progress,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Container(
-                              height: 2.5,
-                              color: p.cyanAccent,
-                            ),
-                          ),
-                        ],
+                      Container(height: 3, color: p.creamTint),
+                      FractionallySizedBox(
+                        widthFactor: progress,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(height: 3, color: p.gold),
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           ),

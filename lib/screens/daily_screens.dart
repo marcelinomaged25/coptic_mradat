@@ -377,14 +377,14 @@ class DailyBookDetailScreen extends ConsumerWidget {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: hasAudioFile
-                                      ? Colors.white
-                                      : p.searchFill,
+                                      ? p.gold
+                                      : p.creamTint,
                                 ),
                                 child: CopticIcon(
                                   CopticSvgs.play,
                                   size: 18,
                                   color: hasAudioFile
-                                      ? const Color(0xFF48319D)
+                                      ? Colors.white
                                       : p.inkSecondary,
                                 ),
                               ),

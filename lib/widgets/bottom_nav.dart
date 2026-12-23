@@ -1,12 +1,10 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 
-/// Frosted glass 2-tab curved bottom navigation dock inspired by the Figma Weather App TabBar:
-/// الرئيسية & الإعدادات only.
+/// Clean white 2-tab rounded-top bottom navigation bar (الرئيسية & الإعدادات)
+/// matching the Coptic Learning Figma design.
 class EditorialBottomNav extends StatelessWidget {
   const EditorialBottomNav({
     super.key,
@@ -26,48 +24,35 @@ class EditorialBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: p.isDark
-                  ? [
-                      const Color(0xD9323763),
-                      const Color(0xF01C1B33),
-                    ]
-                  : [
-                      Colors.white.withValues(alpha: 0.88),
-                      const Color(0xFFE6E0FA),
-                    ],
-            ),
-            border: Border(
-              top: BorderSide(color: p.glassBorder, width: 1),
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        color: p.cardSurface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        border: Border(top: BorderSide(color: p.border, width: 0.8)),
+        boxShadow: [
+          BoxShadow(
+            color: p.shadowColor,
+            blurRadius: 16,
+            offset: const Offset(0, -4),
           ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: 66,
-              child: Row(
-                children: [
-                  for (int i = 0; i < _tabs.length; i++)
-                    Expanded(
-                      child: _NavTabButton(
-                        label: _tabs[i].label,
-                        svg: _tabs[i].svg,
-                        selected: i == currentIndex,
-                        onTap: () => onSelect(i),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (int i = 0; i < _tabs.length; i++)
+                Expanded(
+                  child: _NavTabButton(
+                    label: _tabs[i].label,
+                    svg: _tabs[i].svg,
+                    selected: i == currentIndex,
+                    onTap: () => onSelect(i),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -91,28 +76,17 @@ class _NavTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final activeColor = p.isDark ? Colors.white : p.activeAccent;
-    final color = selected ? activeColor : p.inkSecondary;
+    final color = selected ? Colors.white : p.inkSecondary;
 
     return InkWell(
       onTap: onTap,
       child: Center(
         child: AnimatedContainer(
           duration: AppTheme.fadeDuration,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            color: selected
-                ? p.activeAccent.withValues(alpha: p.isDark ? 0.55 : 0.14)
-                : Colors.transparent,
-            border: Border.all(
-              color: selected
-                  ? (p.isDark
-                      ? Colors.white.withValues(alpha: 0.25)
-                      : p.activeAccent.withValues(alpha: 0.3))
-                  : Colors.transparent,
-              width: 1,
-            ),
+            color: selected ? p.gold : Colors.transparent,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -124,7 +98,7 @@ class _NavTabButton extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppTheme.uiFont,
                   fontSize: 14,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                 ),
               ),

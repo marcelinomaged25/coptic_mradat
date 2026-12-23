@@ -12,7 +12,8 @@ import '../widgets/figma_surfaces.dart';
 import '../widgets/mini_player.dart';
 import 'items_screen.dart';
 
-/// القسم — the five rites rendered as the signature Figma sloped-top purple cards.
+/// القسم — solid gold curved banner (matching Hymns List in the Coptic Figma design)
+/// above clean white elevated rite cards.
 class SectionsScreen extends ConsumerWidget {
   const SectionsScreen({super.key});
 
@@ -24,59 +25,60 @@ class SectionsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: FigmaBackdrop(
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const EditorialHeader(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SafeArea(
+              bottom: false,
+              child: EditorialHeader(
                 kicker: 'الطقوس الخمسة',
                 title: 'مردات الشماس داخل الهيكل',
                 showBack: true,
+                tone: HeaderBannerTone.gold,
               ),
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.pageMargin,
-                    8,
-                    AppTheme.pageMargin,
-                    32,
-                  ),
-                  itemCount: catalog.sections.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 16),
-                  itemBuilder: (context, index) {
-                    final section = catalog.sections[index];
-                    final totalSec = catalog.sectionDurationSec(section);
-                    final isCurrent = activeSectionId == section.id;
-
-                    return _RiteSlopedCard(
-                      orderNumber: index + 1,
-                      section: section,
-                      totalSec: totalSec,
-                      isActive: isCurrent,
-                      onOpen: () {
-                        Navigator.of(context).push(
-                          editorialFadeRoute(
-                            context,
-                            ItemsScreen(section: section),
-                          ),
-                        );
-                      },
-                    );
-                  },
+            ),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.pageMargin,
+                  18,
+                  AppTheme.pageMargin,
+                  32,
                 ),
+                itemCount: catalog.sections.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final section = catalog.sections[index];
+                  final totalSec = catalog.sectionDurationSec(section);
+                  final isCurrent = activeSectionId == section.id;
+
+                  return _RiteCard(
+                    orderNumber: index + 1,
+                    section: section,
+                    totalSec: totalSec,
+                    isActive: isCurrent,
+                    onOpen: () {
+                      Navigator.of(context).push(
+                        editorialFadeRoute(
+                          context,
+                          ItemsScreen(section: section),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
-              const MiniPlayerBar(),
-            ],
-          ),
+            ),
+            const MiniPlayerBar(),
+          ],
         ),
       ),
     );
   }
 }
 
-class _RiteSlopedCard extends StatelessWidget {
-  const _RiteSlopedCard({
+class _RiteCard extends StatelessWidget {
+  const _RiteCard({
     required this.orderNumber,
     required this.section,
     required this.totalSec,
@@ -92,62 +94,57 @@ class _RiteSlopedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FigmaSlopedCard(
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+
+    return FigmaGlassCard(
+      borderRadius: 22,
       highlighted: isActive,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       onTap: onOpen,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isActive ? p.gold : p.creamTint,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Text(
+              toArabicIndic(orderNumber),
+              style: TextStyle(
+                fontFamily: AppTheme.uiFont,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: isActive ? Colors.white : p.goldDark,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  toArabicIndic(orderNumber),
-                  style: const TextStyle(
-                    fontFamily: AppTheme.uiFont,
-                    fontSize: 32,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  section.title,
-                  style: const TextStyle(
-                    fontFamily: AppTheme.uiFont,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 6),
+                Text(section.title, style: textTheme.titleMedium),
+                const SizedBox(height: 4),
                 Wrap(
-                  spacing: 8,
+                  spacing: 6,
                   runSpacing: 2,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       '${toArabicIndic(section.itemIds.length)} بنداً',
-                      style: const TextStyle(
-                        fontFamily: AppTheme.uiFont,
-                        fontSize: 13,
-                        color: Color(0xB3EBEBF5),
-                      ),
+                      style: textTheme.bodyMedium,
                     ),
-                    const Text(
-                      '·',
-                      style: TextStyle(color: Color(0xB3EBEBF5)),
-                    ),
+                    Text('·', style: textTheme.bodyMedium),
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: Text(
                         formatSectionMinutesLatin(totalSec),
-                        style: const TextStyle(
-                          fontFamily: AppTheme.uiFont,
-                          fontSize: 13,
-                          color: Color(0xFF40CBD8),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: p.goldDark,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -157,20 +154,11 @@ class _RiteSlopedCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.14),
-            ),
-            child: const CopticIcon(
-              CopticSvgs.chevronLeft,
-              size: 20,
-              color: Colors.white,
-            ),
+          const SizedBox(width: 8),
+          CopticIcon(
+            CopticSvgs.chevronLeft,
+            size: 18,
+            color: p.inkSecondary,
           ),
         ],
       ),

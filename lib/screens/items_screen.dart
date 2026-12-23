@@ -260,19 +260,17 @@ class _ChantGlassRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isCurrent
-                  ? Colors.white.withValues(alpha: 0.2)
-                  : p.searchFill,
+              color: isCurrent ? p.gold : p.creamTint,
             ),
             child: Text(
               toArabicIndic(orderNumber),
               style: textTheme.labelLarge?.copyWith(
-                color: isCurrent ? Colors.white : p.cyanAccent,
+                color: isCurrent ? Colors.white : p.goldDark,
                 fontSize: 13,
               ),
             ),
@@ -286,7 +284,7 @@ class _ChantGlassRow extends StatelessWidget {
                   item.title,
                   style: textTheme.titleMedium?.copyWith(
                     fontSize: 15,
-                    color: isCurrent ? Colors.white : p.ink,
+                    color: p.ink,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -300,11 +298,7 @@ class _ChantGlassRow extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       child: Text(
                         formatSecondsLatin(item.durationSec),
-                        style: textTheme.labelSmall?.copyWith(
-                          color: isCurrent
-                              ? const Color(0xCCEBEBF5)
-                              : p.inkSecondary,
-                        ),
+                        style: textTheme.labelSmall,
                       ),
                     ),
                     if (!hasAudio) ...[
@@ -334,16 +328,12 @@ class _ChantGlassRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isCurrent ? Colors.white : p.glassFill,
-                  border: Border.all(
-                    color: isCurrent ? Colors.white : p.glassBorder,
-                    width: 1,
-                  ),
+                  color: isCurrent ? p.gold : p.creamTint,
                 ),
                 child: CopticIcon(
                   isPlaying ? CopticSvgs.pause : CopticSvgs.play,
                   size: 16,
-                  color: isCurrent ? const Color(0xFF48319D) : p.ink,
+                  color: isCurrent ? Colors.white : p.goldDark,
                 ),
               ),
             ),

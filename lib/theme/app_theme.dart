@@ -1,117 +1,125 @@
 import 'package:flutter/material.dart';
 
-/// Color tokens adapted from the Figma Weather App UI Design template:
-/// Deep starry indigo (#2E335A -> #1C1B33), royal purple sloped cards (#5936B4 -> #362A84),
-/// frosted glass sheets (#48319D33), active violet glow (#48319D), and cyan accent (#40CBD8).
+/// Color tokens from the Figma Community "Coptic Learning App" design (1577060088455893175):
+/// Warm parchment (#F5F1E8), pure white cards (#FFFFFF), liturgical gold (#D4AF37),
+/// soft sky blue (#A7C7E7 / #8BB4D9), sandstone beige (#E8D7C3), and deep charcoal-brown ink (#2C2416).
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
-    required this.bgTop,
-    required this.bgBottom,
-    required this.cardStart,
-    required this.cardEnd,
-    required this.glassFill,
-    required this.glassBorder,
-    required this.activeAccent,
-    required this.cyanAccent,
+    required this.bgCanvas,
+    required this.cardSurface,
+    required this.gold,
+    required this.goldDark,
+    required this.skyBlue,
+    required this.skyBlueDark,
+    required this.sandstone,
+    required this.sandstoneDark,
+    required this.creamTint,
     required this.ink,
     required this.inkSecondary,
-    required this.orbPrimary,
-    required this.orbSecondary,
-    required this.searchFill,
+    required this.border,
+    required this.shadowColor,
     required this.isDark,
   });
 
-  final Color bgTop;
-  final Color bgBottom;
-  final Color cardStart;
-  final Color cardEnd;
-  final Color glassFill;
-  final Color glassBorder;
-  final Color activeAccent;
-  final Color cyanAccent;
+  final Color bgCanvas;
+  final Color cardSurface;
+  final Color gold;
+  final Color goldDark;
+  final Color skyBlue;
+  final Color skyBlueDark;
+  final Color sandstone;
+  final Color sandstoneDark;
+  final Color creamTint;
   final Color ink;
   final Color inkSecondary;
-  final Color orbPrimary;
-  final Color orbSecondary;
-  final Color searchFill;
+  final Color border;
+  final Color shadowColor;
   final bool isDark;
 
-  // Backwards-compatible aliases used by existing components
-  Color get background => bgBottom;
-  Color get surfaceAlt => glassFill;
-  Color get gold => cyanAccent;
-  Color get oxblood => const Color(0xFFE07A9A);
-  Color get hairline => glassBorder;
-  Color get activeTint => activeAccent.withValues(alpha: 0.25);
+  // Semantic aliases so every screen stays cohesive without breaking references
+  Color get background => bgCanvas;
+  Color get bgTop => bgCanvas;
+  Color get bgBottom => bgCanvas;
+  Color get surfaceAlt => creamTint;
+  Color get cardStart => gold;
+  Color get cardEnd => goldDark;
+  Color get glassFill => cardSurface;
+  Color get glassBorder => border;
+  Color get activeAccent => gold;
+  Color get cyanAccent => goldDark;
+  Color get oxblood => const Color(0xFFB24A3E);
+  Color get hairline => border;
+  Color get searchFill => isDark ? const Color(0xFF2B241B) : Colors.white;
+  Color get activeTint => gold.withValues(alpha: 0.14);
 
-  /// Primary Figma template look (Dark Starry Indigo + Violet Glass)
-  static const dark = AppPalette(
-    bgTop: Color(0xFF2E335A),
-    bgBottom: Color(0xFF1C1B33),
-    cardStart: Color(0xFF5936B4),
-    cardEnd: Color(0xFF362A84),
-    glassFill: Color(0x3348319D),
-    glassBorder: Color(0x33FFFFFF),
-    activeAccent: Color(0xFF6A48D7),
-    cyanAccent: Color(0xFF40CBD8),
-    ink: Color(0xFFFFFFFF),
-    inkSecondary: Color(0x99EBEBF5),
-    orbPrimary: Color(0x66612FAB),
-    orbSecondary: Color(0x553B267B),
-    searchFill: Color(0x591C1B33),
-    isDark: true,
+  /// Primary Figma template look: Warm Parchment, Liturgical Gold & Sky Blue
+  static const light = AppPalette(
+    bgCanvas: Color(0xFFF5F1E8),
+    cardSurface: Color(0xFFFFFFFF),
+    gold: Color(0xFFD4AF37),
+    goldDark: Color(0xFFB59024),
+    skyBlue: Color(0xFFA7C7E7),
+    skyBlueDark: Color(0xFF8BB4D9),
+    sandstone: Color(0xFFE8D7C3),
+    sandstoneDark: Color(0xFFD4C4B0),
+    creamTint: Color(0xFFEDE6D8),
+    ink: Color(0xFF2C2416),
+    inkSecondary: Color(0xFF6F6556),
+    border: Color(0xFFE6DEC9),
+    shadowColor: Color(0x162C2416),
+    isDark: false,
   );
 
-  /// Soft lavender-daylight counterpart preserving the exact Figma template geometry
-  static const light = AppPalette(
-    bgTop: Color(0xFFECE9FA),
-    bgBottom: Color(0xFFDCD6F7),
-    cardStart: Color(0xFF6B46C8),
-    cardEnd: Color(0xFF48319D),
-    glassFill: Color(0xB3FFFFFF),
-    glassBorder: Color(0x3348319D),
-    activeAccent: Color(0xFF5936B4),
-    cyanAccent: Color(0xFF0E8FA0),
-    ink: Color(0xFF1C1B33),
-    inkSecondary: Color(0xFF524E73),
-    orbPrimary: Color(0x338B6CE8),
-    orbSecondary: Color(0x2840CBD8),
-    searchFill: Color(0xCCFFFFFF),
-    isDark: false,
+  /// Warm dark church-night counterpart preserving gold, sky-blue, and sandstone accents
+  static const dark = AppPalette(
+    bgCanvas: Color(0xFF17130E),
+    cardSurface: Color(0xFF231E17),
+    gold: Color(0xFFD4AF37),
+    goldDark: Color(0xFFE2C15A),
+    skyBlue: Color(0xFF5D84AB),
+    skyBlueDark: Color(0xFF476B8F),
+    sandstone: Color(0xFF3E3429),
+    sandstoneDark: Color(0xFF2F271F),
+    creamTint: Color(0xFF2B241C),
+    ink: Color(0xFFF5F1E8),
+    inkSecondary: Color(0xFFB6AB9A),
+    border: Color(0xFF383026),
+    shadowColor: Color(0x33000000),
+    isDark: true,
   );
 
   @override
   AppPalette copyWith({
-    Color? bgTop,
-    Color? bgBottom,
-    Color? cardStart,
-    Color? cardEnd,
-    Color? glassFill,
-    Color? glassBorder,
-    Color? activeAccent,
-    Color? cyanAccent,
+    Color? bgCanvas,
+    Color? cardSurface,
+    Color? gold,
+    Color? goldDark,
+    Color? skyBlue,
+    Color? skyBlueDark,
+    Color? sandstone,
+    Color? sandstoneDark,
+    Color? creamTint,
     Color? ink,
     Color? inkSecondary,
-    Color? orbPrimary,
-    Color? orbSecondary,
-    Color? searchFill,
+    Color? border,
+    Color? shadowColor,
     bool? isDark,
   }) {
     return AppPalette(
-      bgTop: bgTop ?? this.bgTop,
-      bgBottom: bgBottom ?? this.bgBottom,
-      cardStart: cardStart ?? this.cardStart,
-      cardEnd: cardEnd ?? this.cardEnd,
-      glassFill: glassFill ?? this.glassFill,
-      glassBorder: glassBorder ?? this.glassBorder,
-      activeAccent: activeAccent ?? this.activeAccent,
-      cyanAccent: cyanAccent ?? this.cyanAccent,
+      bgCanvas: bgCanvas ?? this.bgCanvas,
+      cardSurface: cardSurface ?? this.cardSurface,
+      gold: gold ?? this.gold,
+      goldDark: goldDark ?? this.goldDark,
+      skyBlue: skyBlue ?? this.skyBlue,
+      skyBlueDark: skyBlueDark ?? this.skyBlueDark,
+      sandstone: sandstone ?? this.sandstone,
+      sandstoneDark: sandstoneDark ?? this.sandstoneDark,
+      creamTint: creamTint ?? this.creamTint,
       ink: ink ?? this.ink,
       inkSecondary: inkSecondary ?? this.inkSecondary,
-      orbPrimary: orbPrimary ?? this.orbPrimary,
-      orbSecondary: orbSecondary ?? this.orbSecondary,
-      searchFill: searchFill ?? this.searchFill,
+      border: border ?? this.border,
+      shadowColor: shadowColor ?? this.shadowColor,
       isDark: isDark ?? this.isDark,
     );
   }
@@ -120,19 +128,19 @@ class AppPalette extends ThemeExtension<AppPalette> {
   AppPalette lerp(ThemeExtension<AppPalette>? other, double t) {
     if (other is! AppPalette) return this;
     return AppPalette(
-      bgTop: Color.lerp(bgTop, other.bgTop, t)!,
-      bgBottom: Color.lerp(bgBottom, other.bgBottom, t)!,
-      cardStart: Color.lerp(cardStart, other.cardStart, t)!,
-      cardEnd: Color.lerp(cardEnd, other.cardEnd, t)!,
-      glassFill: Color.lerp(glassFill, other.glassFill, t)!,
-      glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
-      activeAccent: Color.lerp(activeAccent, other.activeAccent, t)!,
-      cyanAccent: Color.lerp(cyanAccent, other.cyanAccent, t)!,
+      bgCanvas: Color.lerp(bgCanvas, other.bgCanvas, t)!,
+      cardSurface: Color.lerp(cardSurface, other.cardSurface, t)!,
+      gold: Color.lerp(gold, other.gold, t)!,
+      goldDark: Color.lerp(goldDark, other.goldDark, t)!,
+      skyBlue: Color.lerp(skyBlue, other.skyBlue, t)!,
+      skyBlueDark: Color.lerp(skyBlueDark, other.skyBlueDark, t)!,
+      sandstone: Color.lerp(sandstone, other.sandstone, t)!,
+      sandstoneDark: Color.lerp(sandstoneDark, other.sandstoneDark, t)!,
+      creamTint: Color.lerp(creamTint, other.creamTint, t)!,
       ink: Color.lerp(ink, other.ink, t)!,
       inkSecondary: Color.lerp(inkSecondary, other.inkSecondary, t)!,
-      orbPrimary: Color.lerp(orbPrimary, other.orbPrimary, t)!,
-      orbSecondary: Color.lerp(orbSecondary, other.orbSecondary, t)!,
-      searchFill: Color.lerp(searchFill, other.searchFill, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
       isDark: t < 0.5 ? isDark : other.isDark,
     );
   }
@@ -140,7 +148,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
 extension PaletteContext on BuildContext {
   AppPalette get palette =>
-      Theme.of(this).extension<AppPalette>() ?? AppPalette.dark;
+      Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
 }
 
 class AppTheme {
@@ -156,13 +164,13 @@ class AppTheme {
   static ThemeData _build(AppPalette p, Brightness brightness) {
     final baseScheme = ColorScheme(
       brightness: brightness,
-      primary: p.activeAccent,
+      primary: p.gold,
       onPrimary: Colors.white,
-      secondary: p.cyanAccent,
-      onSecondary: Colors.white,
-      error: const Color(0xFFFF6B8A),
+      secondary: p.skyBlue,
+      onSecondary: p.ink,
+      error: p.oxblood,
       onError: Colors.white,
-      surface: p.bgBottom,
+      surface: p.cardSurface,
       onSurface: p.ink,
     );
 
@@ -170,21 +178,21 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: baseScheme,
-      scaffoldBackgroundColor: p.bgBottom,
+      scaffoldBackgroundColor: p.bgCanvas,
       fontFamily: uiFont,
-      dividerColor: p.glassBorder,
+      dividerColor: p.border,
       dividerTheme: DividerThemeData(
-        color: p.glassBorder,
+        color: p.border,
         thickness: 1,
         space: 1,
       ),
       textTheme: TextTheme(
         displaySmall: TextStyle(
           fontFamily: uiFont,
-          fontSize: 30,
+          fontSize: 28,
           fontWeight: FontWeight.w700,
           color: p.ink,
-          height: 1.25,
+          height: 1.28,
         ),
         headlineMedium: TextStyle(
           fontFamily: uiFont,
@@ -235,12 +243,12 @@ class AppTheme {
         ),
       ),
       sliderTheme: SliderThemeData(
-        trackHeight: 3,
-        activeTrackColor: p.cyanAccent,
-        inactiveTrackColor: p.glassBorder,
-        thumbColor: Colors.white,
-        overlayColor: p.cyanAccent.withValues(alpha: 0.2),
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+        trackHeight: 3.5,
+        activeTrackColor: p.gold,
+        inactiveTrackColor: p.creamTint,
+        thumbColor: p.gold,
+        overlayColor: p.gold.withValues(alpha: 0.18),
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
       ),
       extensions: [p],
