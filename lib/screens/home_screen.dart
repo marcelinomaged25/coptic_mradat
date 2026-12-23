@@ -150,29 +150,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'بسلام وبركة',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: p.gold,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      'مردات وألحان الشماس',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTheme.chantFont,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: p.ink,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'مردات وألحان الشماس',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTheme.chantFont,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: p.ink,
+                    height: 1.25,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
