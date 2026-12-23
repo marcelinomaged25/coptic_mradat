@@ -3,12 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
-import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
 import '../widgets/editorial_header.dart';
+import '../widgets/figma_surfaces.dart';
 
-/// Screen 6: الإعدادات — theme (light/dark/system), text size (3 steps),
-/// default playback speed, clear listening history, and about.
+/// الإعدادات — Figma frosted glass setting panels.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -24,103 +23,113 @@ class SettingsScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EditorialHeader(
+          const EditorialHeader(
             kicker: 'تخصيص القراءة والاستماع',
             title: 'الإعدادات',
-            trailing: CopticIcon(
-              CopticSvgs.settings,
-              size: 22,
-              color: p.gold,
-            ),
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 36),
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.pageMargin,
+                8,
+                AppTheme.pageMargin,
+                110,
+              ),
               children: [
                 // 1. Theme
-                _SettingBlock(
-                  title: 'المظهر',
-                  subtitle: 'ورق دافئ للنهار أو حبر داكن للقداسات المبكرة',
-                  child: _SegmentedChoice<ThemeMode>(
-                    value: settings.themeMode,
-                    items: const [
-                      (label: 'فاتح', value: ThemeMode.light),
-                      (label: 'داكن', value: ThemeMode.dark),
-                      (label: 'تلقائي', value: ThemeMode.system),
-                    ],
-                    onChanged: settingsNotifier.setThemeMode,
-                  ),
-                ),
-                Divider(height: 1, color: p.hairline),
-
-                // 2. Text size (3 steps) + live Naskh preview
-                _SettingBlock(
-                  title: 'حجم خط المردّات',
-                  subtitle: 'خط النسخ للقراءة أثناء الترتيل داخل الهيكل',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _SegmentedChoice<int>(
-                        value: settings.textSizeStep,
-                        items: const [
-                          (label: 'صغير', value: 0),
-                          (label: 'متوسط', value: 1),
-                          (label: 'كبير', value: 2),
-                        ],
-                        onChanged: settingsNotifier.setTextSizeStep,
-                      ),
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: p.surfaceAlt,
-                          border: Border.all(color: p.hairline, width: 1),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                        child: Text(
-                          'للصلاة قفوا — إيبى إبروس إفكى إستاثيتيه',
-                          style: AppTheme.chantTextStyle(
-                            context,
-                            sizeStep: settings.textSizeStep,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Divider(height: 1, color: p.hairline),
-
-                // 3. Default Speed
-                _SettingBlock(
-                  title: 'السرعة الافتراضية للتشغيل',
-                  subtitle: 'تُطبّق تلقائياً عند بدء أي مردّ أو قسم جديد',
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: _SegmentedChoice<double>(
-                      value: settings.defaultSpeed,
-                      items: [
-                        (label: formatSpeedLatin(0.75), value: 0.75),
-                        (label: formatSpeedLatin(1.0), value: 1.0),
-                        (label: formatSpeedLatin(1.25), value: 1.25),
+                FigmaGlassCard(
+                  borderRadius: 22,
+                  padding: const EdgeInsets.all(18),
+                  child: _SettingBlock(
+                    title: 'المظهر',
+                    subtitle: 'ليلي بنفسجي داكن أو نهاري فاتح',
+                    child: _SegmentedChoice<ThemeMode>(
+                      value: settings.themeMode,
+                      items: const [
+                        (label: 'داكن', value: ThemeMode.dark),
+                        (label: 'فاتح', value: ThemeMode.light),
+                        (label: 'تلقائي', value: ThemeMode.system),
                       ],
-                      onChanged: (spd) {
-                        settingsNotifier.setDefaultSpeed(spd);
-                        ref.read(audioHandlerProvider).setSpeed(spd);
-                      },
+                      onChanged: settingsNotifier.setThemeMode,
                     ),
                   ),
                 ),
-                Divider(height: 1, color: p.hairline),
+                const SizedBox(height: 14),
+
+                // 2. Text size (3 steps) + live Naskh preview
+                FigmaGlassCard(
+                  borderRadius: 22,
+                  padding: const EdgeInsets.all(18),
+                  child: _SettingBlock(
+                    title: 'حجم خط المردّات',
+                    subtitle: 'خط النسخ للقراءة أثناء الترتيل داخل الهيكل',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SegmentedChoice<int>(
+                          value: settings.textSizeStep,
+                          items: const [
+                            (label: 'صغير', value: 0),
+                            (label: 'متوسط', value: 1),
+                            (label: 'كبير', value: 2),
+                          ],
+                          onChanged: settingsNotifier.setTextSizeStep,
+                        ),
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: p.searchFill,
+                            border: Border.all(color: p.glassBorder, width: 1),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            'للصلاة قفوا — إيبى إبروس إفكى إستاثيتيه',
+                            style: AppTheme.chantTextStyle(
+                              context,
+                              sizeStep: settings.textSizeStep,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // 3. Default Speed
+                FigmaGlassCard(
+                  borderRadius: 22,
+                  padding: const EdgeInsets.all(18),
+                  child: _SettingBlock(
+                    title: 'السرعة الافتراضية للتشغيل',
+                    subtitle: 'تُطبّق تلقائياً عند تشغيل أي مردّ',
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: _SegmentedChoice<double>(
+                        value: settings.defaultSpeed,
+                        items: [
+                          (label: formatSpeedLatin(0.75), value: 0.75),
+                          (label: formatSpeedLatin(1.0), value: 1.0),
+                          (label: formatSpeedLatin(1.25), value: 1.25),
+                        ],
+                        onChanged: (spd) {
+                          settingsNotifier.setDefaultSpeed(spd);
+                          ref.read(audioHandlerProvider).setSpeed(spd);
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
 
                 // 4. Clear Listening History
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTheme.pageMargin,
-                    vertical: 18,
-                  ),
+                FigmaGlassCard(
+                  borderRadius: 22,
+                  padding: const EdgeInsets.all(18),
                   child: Row(
                     children: [
                       Expanded(
@@ -131,7 +140,7 @@ class SettingsScreen extends ConsumerWidget {
                                 style: textTheme.titleMedium),
                             const SizedBox(height: 4),
                             Text(
-                              'يمسح مواضع التوقف السابقة ولا يؤثر على المفضلة',
+                              'يعيد تعيين مواضع التشغيل ولا يؤثر على المفضلة',
                               style: textTheme.bodyMedium,
                             ),
                           ],
@@ -139,50 +148,50 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 12),
                       InkWell(
+                        borderRadius: BorderRadius.circular(16),
                         onTap: () => _confirmClearHistory(context, ref),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 9,
+                            horizontal: 16,
+                            vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            border: Border.all(color: p.oxblood, width: 1),
-                            borderRadius: BorderRadius.circular(2),
+                            color: p.oxblood.withValues(alpha: 0.14),
+                            border: Border.all(
+                              color: p.oxblood.withValues(alpha: 0.6),
+                              width: 1,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
                             'مسح',
-                            style: textTheme.labelLarge?.copyWith(
-                              color: p.oxblood,
-                            ),
+                            style: textTheme.labelLarge
+                                ?.copyWith(color: p.oxblood),
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                Divider(height: 1, color: p.hairline),
+                const SizedBox(height: 14),
 
                 // 5. About
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.pageMargin,
-                    22,
-                    AppTheme.pageMargin,
-                    12,
-                  ),
+                FigmaGlassCard(
+                  borderRadius: 22,
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'عن التطبيق',
-                        style: textTheme.titleMedium?.copyWith(color: p.gold),
+                        style: textTheme.titleMedium
+                            ?.copyWith(color: p.cyanAccent),
                       ),
                       const SizedBox(height: 10),
                       Text(
                         'مردات وألحان الشماس — الإصدار 1.0.0',
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: textTheme.bodyLarge
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -212,11 +221,11 @@ class SettingsScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: p.background,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        backgroundColor: p.bgTop,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text('مسح سجل الاستماع؟', style: textTheme.titleLarge),
         content: Text(
-          'سيتم إعادة تعيين موضع التوقف لجميع المردّات ولن تتأثر قائمة المفضلة.',
+          'سيتم إعادة تعيين مواضع التشغيل لجميع المردّات ولن تتأثر قائمة المفضلة.',
           style: textTheme.bodyMedium,
         ),
         actions: [
@@ -237,12 +246,12 @@ class SettingsScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: p.ink,
-            content: Text(
+            backgroundColor: p.cardStart,
+            content: const Text(
               'تم مسح سجل الاستماع',
               style: TextStyle(
                 fontFamily: AppTheme.uiFont,
-                color: p.background,
+                color: Colors.white,
               ),
             ),
             duration: const Duration(seconds: 2),
@@ -267,21 +276,15 @@ class _SettingBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTheme.pageMargin,
-        vertical: 18,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(subtitle, style: textTheme.bodyMedium),
-          const SizedBox(height: 14),
-          child,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(subtitle, style: textTheme.bodyMedium),
+        const SizedBox(height: 14),
+        child,
+      ],
     );
   }
 }
@@ -308,24 +311,29 @@ class _SegmentedChoice<T> extends StatelessWidget {
           if (i > 0) const SizedBox(width: 8),
           Expanded(
             child: InkWell(
+              borderRadius: BorderRadius.circular(18),
               onTap: () => onChanged(items[i].value),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: items[i].value == value
-                      ? p.activeTint
-                      : Colors.transparent,
+                      ? p.activeAccent
+                      : p.searchFill,
                   border: Border.all(
-                    color: items[i].value == value ? p.gold : p.hairline,
-                    width: items[i].value == value ? 1.4 : 1,
+                    color: items[i].value == value
+                        ? Colors.white.withValues(alpha: 0.35)
+                        : p.glassBorder,
+                    width: 1,
                   ),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: Text(
                   items[i].label,
                   style: textTheme.labelLarge?.copyWith(
-                    color: items[i].value == value ? p.gold : p.inkSecondary,
+                    color: items[i].value == value
+                        ? Colors.white
+                        : p.inkSecondary,
                   ),
                 ),
               ),

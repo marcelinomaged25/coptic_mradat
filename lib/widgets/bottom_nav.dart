@@ -1,8 +1,12 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 
+/// Frosted glass 2-tab curved bottom navigation dock inspired by the Figma Weather App TabBar:
+/// الرئيسية & الإعدادات only.
 class EditorialBottomNav extends StatelessWidget {
   const EditorialBottomNav({
     super.key,
@@ -14,9 +18,7 @@ class EditorialBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   static const _tabs = [
-    (label: 'البداية', svg: CopticSvgs.copticCross),
-    (label: 'المردات', svg: CopticSvgs.censer),
-    (label: 'الدليل', svg: CopticSvgs.scroll),
+    (label: 'الرئيسية', svg: CopticSvgs.copticCross),
     (label: 'الإعدادات', svg: CopticSvgs.settings),
   ];
 
@@ -24,27 +26,48 @@ class EditorialBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: p.background,
-        border: Border(top: BorderSide(color: p.hairline, width: 1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              for (int i = 0; i < _tabs.length; i++)
-                Expanded(
-                  child: _NavTabButton(
-                    label: _tabs[i].label,
-                    svg: _tabs[i].svg,
-                    selected: i == currentIndex,
-                    onTap: () => onSelect(i),
-                  ),
-                ),
-            ],
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: p.isDark
+                  ? [
+                      const Color(0xD9323763),
+                      const Color(0xF01C1B33),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.88),
+                      const Color(0xFFE6E0FA),
+                    ],
+            ),
+            border: Border(
+              top: BorderSide(color: p.glassBorder, width: 1),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 66,
+              child: Row(
+                children: [
+                  for (int i = 0; i < _tabs.length; i++)
+                    Expanded(
+                      child: _NavTabButton(
+                        label: _tabs[i].label,
+                        svg: _tabs[i].svg,
+                        selected: i == currentIndex,
+                        onTap: () => onSelect(i),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -68,37 +91,46 @@ class _NavTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = selected ? p.gold : p.inkSecondary;
+    final activeColor = p.isDark ? Colors.white : p.activeAccent;
+    final color = selected ? activeColor : p.inkSecondary;
 
     return InkWell(
       onTap: onTap,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          if (selected)
-            Positioned(
-              top: 0,
-              left: 20,
-              right: 20,
-              child: Container(height: 2, color: p.gold),
+      child: Center(
+        child: AnimatedContainer(
+          duration: AppTheme.fadeDuration,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            color: selected
+                ? p.activeAccent.withValues(alpha: p.isDark ? 0.55 : 0.14)
+                : Colors.transparent,
+            border: Border.all(
+              color: selected
+                  ? (p.isDark
+                      ? Colors.white.withValues(alpha: 0.25)
+                      : p.activeAccent.withValues(alpha: 0.3))
+                  : Colors.transparent,
+              width: 1,
             ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              CopticIcon(svg, size: 22, color: color),
-              const SizedBox(height: 4),
+              CopticIcon(svg, size: 19, color: color),
+              const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: AppTheme.uiFont,
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: color,
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

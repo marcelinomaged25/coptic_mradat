@@ -327,19 +327,10 @@ class MardatAudioHandler extends BaseAudioHandler
       return;
     }
 
-    if (_snapshot.hasNext) {
-      _emit(_snapshot.copyWith(isPlaying: false));
-      _gapTimer?.cancel();
-      _gapTimer = Timer(interItemSilenceGap, () {
-        if (_snapshot.hasNext) {
-          skipToNext();
-        }
-      });
-    } else {
-      _player.pause();
-      _player.seek(Duration.zero);
-      _emit(_snapshot.copyWith(isPlaying: false, position: Duration.zero));
-    }
+    _gapTimer?.cancel();
+    _player.pause();
+    _player.seek(Duration.zero);
+    _emit(_snapshot.copyWith(isPlaying: false, position: Duration.zero));
   }
 
   Future<void> jumpToIndex(

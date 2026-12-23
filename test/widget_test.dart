@@ -32,12 +32,10 @@ void main() {
     expect(catalog.items.length, 66);
     expect(catalog.topics.length, 9);
 
-    // Shared item check: epeepros_coptic appears in all 5 rites
     for (final sec in catalog.sections) {
       expect(sec.itemIds.contains('epeepros_coptic'), isTrue);
     }
 
-    // Bug fixes verified:
     expect(
       catalog.itemsById['oshy_sick_coptic']?.title,
       'مرد - أوشية المرضى',
@@ -48,7 +46,7 @@ void main() {
     );
   });
 
-  testWidgets('Home screen renders RTL Arabic categories and switches tabs',
+  testWidgets('2-tab navigation (الرئيسية & الإعدادات) and clean screens work',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -74,23 +72,33 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('مردات وألحان الشماس'), findsOneWidget);
+    // Home renders 2-tab nav and no resume row
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('متابعة من حيث توقفت'), findsNothing);
+    expect(find.text('مردات الشماس داخل الهيكل'), findsOneWidget);
     expect(find.text('دليل الشماس'), findsOneWidget);
-    expect(find.text('متابعة من حيث توقفت'), findsOneWidget);
     expect(find.text('المفضلة'), findsOneWidget);
 
-    // Navigate to المردات tab
-    await tester.tap(find.text('المردات'));
+    // Open Rites (pushed screen) and verify no "تشغيل القسم" button
+    await tester.tap(find.text('مردات الشماس داخل الهيكل'));
     await tester.pumpAndSettle();
     expect(find.text('رفع بخور عشية'), findsOneWidget);
-    expect(find.text('رفع بخور باكر'), findsOneWidget);
+    expect(find.text('تشغيل القسم'), findsNothing);
+    expect(find.text('تشغيل'), findsNothing);
 
-    // Navigate to الدليل tab
-    await tester.tap(find.text('الدليل'));
+    // Navigate back to الرئيسية
+    await tester.tap(find.bySemanticsLabel('رجوع'));
+    await tester.pumpAndSettle();
+
+    // Open Guide (pushed screen)
+    await tester.tap(find.text('دليل الشماس'));
     await tester.pumpAndSettle();
     expect(find.text('مخططات التسبحة'), findsOneWidget);
 
-    // Navigate to الإعدادات tab
+    // Navigate back and switch to الإعدادات tab
+    await tester.tap(find.bySemanticsLabel('رجوع'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     expect(find.text('حجم خط المردّات'), findsOneWidget);

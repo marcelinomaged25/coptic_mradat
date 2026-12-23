@@ -63,8 +63,8 @@ class StorageService {
   ThemeMode loadThemeMode() {
     return switch (_prefs.getString(_kThemeMode)) {
       'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.dark,
     };
   }
 

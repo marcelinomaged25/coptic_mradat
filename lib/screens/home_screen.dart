@@ -6,20 +6,15 @@ import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
 import '../widgets/fade_route.dart';
+import '../widgets/figma_surfaces.dart';
+import 'guide_screen.dart';
 import 'items_screen.dart';
-import 'player_screen.dart';
+import 'sections_screen.dart';
 
-/// Screen 1: البداية — two full-bleed typographic category panels stacked vertically,
-/// followed by compact hairline rows for "متابعة من حيث توقفت" and "المفضلة".
+/// الرئيسية — Figma Weather template aesthetic:
+/// Deep indigo sky header + sloped-top purple gradient cards + frosted glass favourites bar.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({
-    super.key,
-    required this.onOpenRites,
-    required this.onOpenGuide,
-  });
-
-  final VoidCallback onOpenRites;
-  final VoidCallback onOpenGuide;
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,310 +22,252 @@ class HomeScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final catalog = ref.watch(catalogProvider);
     final favourites = ref.watch(favouritesProvider);
-    final progress = ref.watch(progressProvider);
-
-    final lastItem = progress.lastItemId != null
-        ? catalog.itemsById[progress.lastItemId!]
-        : null;
-    final lastPosSec =
-        lastItem != null ? progress.positionFor(lastItem.id) : 0;
 
     return SafeArea(
       bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppTheme.pageMargin,
-                20,
-                AppTheme.pageMargin,
-                16,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  CopticIcon(
-                    CopticSvgs.copticCross,
-                    size: 26,
-                    color: p.gold,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'مردات وألحان الشماس',
-                          style: textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'كتاب الشماس القبطي الأرثوذكسي · بدون إنترنت',
-                          style: textTheme.labelSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Container(height: 1, color: p.hairline),
-          ),
-
-          // Category Panel 1: مردات الشماس داخل الهيكل
-          SliverToBoxAdapter(
-            child: _CategoryPanel(
-              kicker: 'القسم الأول',
-              title: 'مردات الشماس\nداخل الهيكل',
-              meta:
-                  '${toArabicIndic(catalog.sections.length)} طقوس · ${toArabicIndic(catalog.totalRiteItemRefs)} مرداً',
-              svgIcon: CopticSvgs.censer,
-              onTap: onOpenRites,
-            ),
-          ),
-
-          // Category Panel 2: دليل الشماس
-          SliverToBoxAdapter(
-            child: _CategoryPanel(
-              kicker: 'القسم الثاني',
-              title: 'دليل الشماس',
-              meta: '${toArabicIndic(catalog.topics.length)} مخططات طقسية وإيضاحات',
-              svgIcon: CopticSvgs.scroll,
-              onTap: onOpenGuide,
-            ),
-          ),
-
-          // Compact Row 1: متابعة من حيث توقفت
-          SliverToBoxAdapter(
-            child: _CompactActionRow(
-              svgIcon: CopticSvgs.play,
-              iconColor: lastItem != null ? p.gold : p.inkSecondary,
-              title: 'متابعة من حيث توقفت',
-              subtitle: lastItem != null
-                  ? lastItem.title
-                  : 'لم يبدأ الاستماع بعد',
-              trailingText:
-                  lastItem != null ? formatSecondsLatin(lastPosSec) : null,
-              enabled: lastItem != null,
-              onTap: lastItem == null
-                  ? null
-                  : () async {
-                      final resumed = await ref
-                          .read(playbackControllerProvider)
-                          .resumeLastPlayed();
-                      if (resumed && context.mounted) {
-                        Navigator.of(context).push(
-                          expandPlayerRoute(context, const PlayerScreen()),
-                        );
-                      }
-                    },
-            ),
-          ),
-
-          // Compact Row 2: المفضلة
-          SliverToBoxAdapter(
-            child: _CompactActionRow(
-              svgIcon: favourites.isNotEmpty
-                  ? CopticSvgs.bookmarkFilled
-                  : CopticSvgs.bookmarkOutline,
-              iconColor: favourites.isNotEmpty ? p.gold : p.inkSecondary,
-              title: 'المفضلة',
-              subtitle: favourites.isEmpty
-                  ? 'احفظ المردات التي تراجعها باستمرار'
-                  : '${toArabicIndic(favourites.length)} مردات محفوظة',
-              trailingText: null,
-              enabled: true,
-              onTap: () {
-                Navigator.of(context).push(
-                  editorialFadeRoute(
-                    context,
-                    const ItemsScreen(favouritesOnly: true),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          const SliverToBoxAdapter(child: SizedBox(height: 32)),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryPanel extends StatelessWidget {
-  const _CategoryPanel({
-    required this.kicker,
-    required this.title,
-    required this.meta,
-    required this.svgIcon,
-    required this.onTap,
-  });
-
-  final String kicker;
-  final String title;
-  final String meta;
-  final String svgIcon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final textTheme = Theme.of(context).textTheme;
-
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppTheme.pageMargin,
+          24,
+          AppTheme.pageMargin,
+          36,
+        ),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppTheme.pageMargin,
-              28,
-              AppTheme.pageMargin,
-              24,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      kicker,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: p.gold,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    CopticIcon(
-                      svgIcon,
-                      size: 28,
-                      color: p.ink.withValues(alpha: 0.78),
-                    ),
-                  ],
+          // Centered Hero Header inspired by figma_home.png
+          Column(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [p.cardStart, p.cardEnd],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    width: 1.2,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: textTheme.displaySmall?.copyWith(height: 1.25),
+                child: const CopticIcon(
+                  CopticSvgs.copticCross,
+                  size: 28,
+                  color: Colors.white,
                 ),
-                const SizedBox(height: 16),
-                // Thin gold rule under the category title
-                Container(
-                  width: 56,
-                  height: 1.5,
-                  color: p.gold,
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        meta,
-                        style: textTheme.bodyMedium,
-                      ),
-                    ),
-                    CopticIcon(
-                      CopticSvgs.chevronLeft,
-                      size: 18,
-                      color: p.inkSecondary,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'مردات وألحان الشماس',
+                style: textTheme.displaySmall?.copyWith(fontSize: 26),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'كتاب الشماس القبطي · يعمل بدون إنترنت',
+                style: textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-          Container(height: 1, color: p.hairline),
-        ],
-      ),
-    );
-  }
-}
+          const SizedBox(height: 28),
 
-class _CompactActionRow extends StatelessWidget {
-  const _CompactActionRow({
-    required this.svgIcon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    required this.trailingText,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final String svgIcon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final String? trailingText;
-  final bool enabled;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final textTheme = Theme.of(context).textTheme;
-
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTheme.pageMargin,
-              vertical: 16,
-            ),
+          // Sloped Card 1: مردات الشماس داخل الهيكل
+          FigmaSlopedCard(
+            onTap: () {
+              Navigator.of(context).push(
+                editorialFadeRoute(context, const SectionsScreen()),
+              );
+            },
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                CopticIcon(svgIcon, size: 20, color: iconColor),
-                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: enabled ? p.ink : p.inkSecondary,
+                        '${toArabicIndic(catalog.totalRiteItemRefs)} مرداً',
+                        style: const TextStyle(
+                          fontFamily: AppTheme.uiFont,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          height: 1.15,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 6),
                       Text(
-                        subtitle,
-                        style: textTheme.bodyMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        '${toArabicIndic(catalog.sections.length)} طقوس داخل الهيكل',
+                        style: const TextStyle(
+                          fontFamily: AppTheme.uiFont,
+                          fontSize: 13,
+                          color: Color(0xB3EBEBF5),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'مردات الشماس داخل الهيكل',
+                        style: TextStyle(
+                          fontFamily: AppTheme.uiFont,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                if (trailingText != null) ...[
-                  const SizedBox(width: 12),
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      trailingText!,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: p.gold,
-                        fontWeight: FontWeight.w600,
-                      ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.14),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      width: 1,
                     ),
                   ),
-                ],
-                const SizedBox(width: 8),
+                  child: const CopticIcon(
+                    CopticSvgs.censer,
+                    size: 34,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // Sloped Card 2: دليل الشماس
+          FigmaSlopedCard(
+            onTap: () {
+              Navigator.of(context).push(
+                editorialFadeRoute(context, const GuideScreen()),
+              );
+            },
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${toArabicIndic(catalog.topics.length)} مخططات',
+                        style: const TextStyle(
+                          fontFamily: AppTheme.uiFont,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'التسبحة · الأجبية · دورات البخور والرشومات',
+                        style: TextStyle(
+                          fontFamily: AppTheme.uiFont,
+                          fontSize: 13,
+                          color: Color(0xB3EBEBF5),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'دليل الشماس',
+                        style: TextStyle(
+                          fontFamily: AppTheme.uiFont,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.14),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      width: 1,
+                    ),
+                  ),
+                  child: const CopticIcon(
+                    CopticSvgs.scroll,
+                    size: 32,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Frosted Glass Favourites Row
+          FigmaGlassCard(
+            borderRadius: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            onTap: () {
+              Navigator.of(context).push(
+                editorialFadeRoute(
+                  context,
+                  const ItemsScreen(favouritesOnly: true),
+                ),
+              );
+            },
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: p.cyanAccent.withValues(alpha: 0.16),
+                  ),
+                  child: CopticIcon(
+                    favourites.isNotEmpty
+                        ? CopticSvgs.bookmarkFilled
+                        : CopticSvgs.bookmarkOutline,
+                    size: 20,
+                    color: p.cyanAccent,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('المفضلة', style: textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        favourites.isEmpty
+                            ? 'المردات المحفوظة للرجوع السريع'
+                            : '${toArabicIndic(favourites.length)} مردات محفوظة',
+                        style: textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
                 CopticIcon(
                   CopticSvgs.chevronLeft,
-                  size: 16,
+                  size: 18,
                   color: p.inkSecondary,
                 ),
               ],
             ),
           ),
-          Container(height: 1, color: p.hairline),
         ],
       ),
     );

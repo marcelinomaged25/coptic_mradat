@@ -7,14 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/mardat_repository.dart';
 import 'providers/app_providers.dart';
-import 'screens/guide_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/sections_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/audio_handler.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/bottom_nav.dart';
+import 'widgets/figma_surfaces.dart';
 import 'widgets/mini_player.dart';
 
 Future<void> main() async {
@@ -138,22 +137,20 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    final pages = [
-      HomeScreen(
-        onOpenRites: () => _selectTab(1),
-        onOpenGuide: () => _selectTab(2),
-      ),
-      const SectionsScreen(),
-      const GuideScreen(),
-      const SettingsScreen(),
+    final pages = const [
+      HomeScreen(),
+      SettingsScreen(),
     ];
 
     return Scaffold(
-      body: AnimatedSwitcher(
-        duration: reduceMotion ? Duration.zero : AppTheme.fadeDuration,
-        child: KeyedSubtree(
-          key: ValueKey(_tabIndex),
-          child: pages[_tabIndex],
+      extendBody: true,
+      body: FigmaBackdrop(
+        child: AnimatedSwitcher(
+          duration: reduceMotion ? Duration.zero : AppTheme.fadeDuration,
+          child: KeyedSubtree(
+            key: ValueKey(_tabIndex),
+            child: pages[_tabIndex],
+          ),
         ),
       ),
       bottomNavigationBar: Column(

@@ -8,9 +8,10 @@ import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
 import '../widgets/editorial_header.dart';
 import '../widgets/fade_route.dart';
+import '../widgets/figma_surfaces.dart';
 import '../widgets/mini_player.dart';
 
-/// Screen 5: دليل الشماس — nine illustrated liturgical topics in Arabic-Indic order.
+/// دليل الشماس — nine liturgical guide topics in frosted glass cards on Figma backdrop.
 class GuideScreen extends ConsumerWidget {
   const GuideScreen({super.key});
 
@@ -20,87 +21,98 @@ class GuideScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final catalog = ref.watch(catalogProvider);
 
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          EditorialHeader(
-            kicker: '${toArabicIndic(catalog.topics.length)} مخططات طقسية',
-            title: 'دليل الشماس',
-            trailing: CopticIcon(
-              CopticSvgs.scroll,
-              size: 24,
-              color: p.gold,
-            ),
-          ),
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.only(bottom: 32),
-              itemCount: catalog.topics.length,
-              separatorBuilder: (_, _) => Divider(
-                height: 1,
-                thickness: 1,
-                color: p.hairline,
+    return Scaffold(
+      body: FigmaBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EditorialHeader(
+                kicker: '${toArabicIndic(catalog.topics.length)} مخططات طقسية',
+                title: 'دليل الشماس',
+                showBack: true,
               ),
-              itemBuilder: (context, index) {
-                final topic = catalog.topics[index];
-                return InkWell(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      editorialFadeRoute(
-                        context,
-                        GuideDetailScreen(
-                          topic: topic,
-                          orderNumber: index + 1,
-                        ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.pageMargin,
+                    8,
+                    AppTheme.pageMargin,
+                    32,
+                  ),
+                  itemCount: catalog.topics.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final topic = catalog.topics[index];
+                    return FigmaGlassCard(
+                      borderRadius: 20,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          editorialFadeRoute(
+                            context,
+                            GuideDetailScreen(
+                              topic: topic,
+                              orderNumber: index + 1,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [p.cardStart, p.cardEnd],
+                              ),
+                            ),
+                            child: Text(
+                              toArabicIndic(index + 1),
+                              style: const TextStyle(
+                                fontFamily: AppTheme.uiFont,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              topic.title,
+                              style: textTheme.titleMedium,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          CopticIcon(
+                            CopticSvgs.chevronLeft,
+                            size: 18,
+                            color: p.cyanAccent,
+                          ),
+                        ],
                       ),
                     );
                   },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.pageMargin,
-                      vertical: 18,
-                    ),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 32,
-                          child: Text(
-                            toArabicIndic(index + 1),
-                            style: textTheme.titleLarge?.copyWith(
-                              color: p.gold,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            topic.title,
-                            style: textTheme.titleLarge,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        CopticIcon(
-                          CopticSvgs.chevronLeft,
-                          size: 18,
-                          color: p.inkSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+                ),
+              ),
+              const MiniPlayerBar(),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Zoomable chart image (InteractiveViewer) with explanatory liturgical text below it.
+/// Zoomable chart image (InteractiveViewer) with frosted glass explanation card underneath.
 class GuideDetailScreen extends ConsumerStatefulWidget {
   const GuideDetailScreen({
     super.key,
@@ -152,102 +164,108 @@ class _GuideDetailScreenState extends ConsumerState<GuideDetailScreen> {
     final hasImage = catalog.hasTopicImage(widget.topic);
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            EditorialHeader(
-              kicker: 'دليل الشماس · المخطط ${toArabicIndic(widget.orderNumber)}',
-              title: widget.topic.title,
-              showBack: true,
-              trailing: _isZoomed
-                  ? InkWell(
-                      onTap: _resetZoom,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+      body: FigmaBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EditorialHeader(
+                kicker:
+                    'دليل الشماس · المخطط ${toArabicIndic(widget.orderNumber)}',
+                title: widget.topic.title,
+                showBack: true,
+                trailing: _isZoomed
+                    ? InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: _resetZoom,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: p.glassFill,
+                            border: Border.all(color: p.cyanAccent, width: 1),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            'إعادة الضبط',
+                            style: textTheme.labelSmall
+                                ?.copyWith(color: p.cyanAccent),
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: p.gold, width: 1),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                        child: Text(
-                          'إعادة الضبط',
-                          style: textTheme.labelSmall?.copyWith(color: p.gold),
-                        ),
-                      ),
-                    )
-                  : null,
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 32),
-                children: [
-                  // Zoomable Chart Area
-                  Container(
-                    height: 430,
-                    color: p.surfaceAlt,
-                    child: hasImage
-                        ? InteractiveViewer(
-                            transformationController: _transformController,
-                            minScale: 1.0,
-                            maxScale: 4.0,
-                            boundaryMargin: const EdgeInsets.all(24),
-                            child: Center(
-                              child: Image.asset(
-                                widget.topic.assetPath,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, _, _) =>
-                                    _MissingChartNotice(p: p),
-                              ),
-                            ),
-                          )
-                        : _MissingChartNotice(p: p),
+                      )
+                    : null,
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.pageMargin,
+                    6,
+                    AppTheme.pageMargin,
+                    32,
                   ),
-                  Container(height: 1, color: p.hairline),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppTheme.pageMargin,
-                      10,
-                      AppTheme.pageMargin,
-                      0,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Container(
+                        height: 430,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF6F1E6),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: p.glassBorder, width: 1),
+                        ),
+                        child: hasImage
+                            ? InteractiveViewer(
+                                transformationController: _transformController,
+                                minScale: 1.0,
+                                maxScale: 4.0,
+                                boundaryMargin: const EdgeInsets.all(24),
+                                child: Center(
+                                  child: Image.asset(
+                                    widget.topic.assetPath,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, _, _) =>
+                                        _MissingChartNotice(p: p),
+                                  ),
+                                ),
+                              )
+                            : _MissingChartNotice(p: p),
+                      ),
                     ),
-                    child: Text(
+                    const SizedBox(height: 10),
+                    Text(
                       'اسحب وقرّب بإصبعين لتكبير المخطط وتصفحه بدقة',
                       style: textTheme.labelSmall,
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-
-                  // Explanatory Text Underneath
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppTheme.pageMargin,
-                      20,
-                      AppTheme.pageMargin,
-                      24,
+                    const SizedBox(height: 16),
+                    FigmaGlassCard(
+                      borderRadius: 22,
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'الشرح الطقسي',
+                            style: textTheme.titleMedium
+                                ?.copyWith(color: p.cyanAccent),
+                          ),
+                          const SizedBox(height: 10),
+                          SelectableText(
+                            widget.topic.body,
+                            style: textTheme.bodyLarge?.copyWith(height: 1.85),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'الشرح الطقسي',
-                          style: textTheme.titleMedium?.copyWith(color: p.gold),
-                        ),
-                        const SizedBox(height: 10),
-                        SelectableText(
-                          widget.topic.body,
-                          style: textTheme.bodyLarge?.copyWith(height: 1.85),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const MiniPlayerBar(),
-          ],
+              const MiniPlayerBar(),
+            ],
+          ),
         ),
       ),
     );

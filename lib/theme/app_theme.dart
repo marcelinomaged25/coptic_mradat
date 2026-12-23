@@ -1,70 +1,118 @@
 import 'package:flutter/material.dart';
 
-/// "Ink and gold leaf" color tokens for light (warm parchment) and dark (deep ink).
+/// Color tokens adapted from the Figma Weather App UI Design template:
+/// Deep starry indigo (#2E335A -> #1C1B33), royal purple sloped cards (#5936B4 -> #362A84),
+/// frosted glass sheets (#48319D33), active violet glow (#48319D), and cyan accent (#40CBD8).
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
-    required this.background,
-    required this.surfaceAlt,
+    required this.bgTop,
+    required this.bgBottom,
+    required this.cardStart,
+    required this.cardEnd,
+    required this.glassFill,
+    required this.glassBorder,
+    required this.activeAccent,
+    required this.cyanAccent,
     required this.ink,
     required this.inkSecondary,
-    required this.gold,
-    required this.oxblood,
-    required this.hairline,
-    required this.activeTint,
+    required this.orbPrimary,
+    required this.orbSecondary,
+    required this.searchFill,
+    required this.isDark,
   });
 
-  final Color background;
-  final Color surfaceAlt;
+  final Color bgTop;
+  final Color bgBottom;
+  final Color cardStart;
+  final Color cardEnd;
+  final Color glassFill;
+  final Color glassBorder;
+  final Color activeAccent;
+  final Color cyanAccent;
   final Color ink;
   final Color inkSecondary;
-  final Color gold;
-  final Color oxblood;
-  final Color hairline;
-  final Color activeTint;
+  final Color orbPrimary;
+  final Color orbSecondary;
+  final Color searchFill;
+  final bool isDark;
 
-  static const light = AppPalette(
-    background: Color(0xFFF6F1E6),
-    surfaceAlt: Color(0xFFEFE9DB),
-    ink: Color(0xFF101828),
-    inkSecondary: Color(0xFF5B6472),
-    gold: Color(0xFFB8912F),
-    oxblood: Color(0xFF8C2F2F),
-    hairline: Color(0x14101828), // 8% ink
-    activeTint: Color(0x0FB8912F), // subtle 6% gold wash for active row
+  // Backwards-compatible aliases used by existing components
+  Color get background => bgBottom;
+  Color get surfaceAlt => glassFill;
+  Color get gold => cyanAccent;
+  Color get oxblood => const Color(0xFFE07A9A);
+  Color get hairline => glassBorder;
+  Color get activeTint => activeAccent.withValues(alpha: 0.25);
+
+  /// Primary Figma template look (Dark Starry Indigo + Violet Glass)
+  static const dark = AppPalette(
+    bgTop: Color(0xFF2E335A),
+    bgBottom: Color(0xFF1C1B33),
+    cardStart: Color(0xFF5936B4),
+    cardEnd: Color(0xFF362A84),
+    glassFill: Color(0x3348319D),
+    glassBorder: Color(0x33FFFFFF),
+    activeAccent: Color(0xFF6A48D7),
+    cyanAccent: Color(0xFF40CBD8),
+    ink: Color(0xFFFFFFFF),
+    inkSecondary: Color(0x99EBEBF5),
+    orbPrimary: Color(0x66612FAB),
+    orbSecondary: Color(0x553B267B),
+    searchFill: Color(0x591C1B33),
+    isDark: true,
   );
 
-  static const dark = AppPalette(
-    background: Color(0xFF0E1524),
-    surfaceAlt: Color(0xFF151E30),
-    ink: Color(0xFFF3EFE6),
-    inkSecondary: Color(0xFF9DA5B4),
-    gold: Color(0xFFC8A143),
-    oxblood: Color(0xFFC25454),
-    hairline: Color(0x1AF6F1E6), // 10% warm parchment
-    activeTint: Color(0x14C8A143),
+  /// Soft lavender-daylight counterpart preserving the exact Figma template geometry
+  static const light = AppPalette(
+    bgTop: Color(0xFFECE9FA),
+    bgBottom: Color(0xFFDCD6F7),
+    cardStart: Color(0xFF6B46C8),
+    cardEnd: Color(0xFF48319D),
+    glassFill: Color(0xB3FFFFFF),
+    glassBorder: Color(0x3348319D),
+    activeAccent: Color(0xFF5936B4),
+    cyanAccent: Color(0xFF0E8FA0),
+    ink: Color(0xFF1C1B33),
+    inkSecondary: Color(0xFF524E73),
+    orbPrimary: Color(0x338B6CE8),
+    orbSecondary: Color(0x2840CBD8),
+    searchFill: Color(0xCCFFFFFF),
+    isDark: false,
   );
 
   @override
   AppPalette copyWith({
-    Color? background,
-    Color? surfaceAlt,
+    Color? bgTop,
+    Color? bgBottom,
+    Color? cardStart,
+    Color? cardEnd,
+    Color? glassFill,
+    Color? glassBorder,
+    Color? activeAccent,
+    Color? cyanAccent,
     Color? ink,
     Color? inkSecondary,
-    Color? gold,
-    Color? oxblood,
-    Color? hairline,
-    Color? activeTint,
+    Color? orbPrimary,
+    Color? orbSecondary,
+    Color? searchFill,
+    bool? isDark,
   }) {
     return AppPalette(
-      background: background ?? this.background,
-      surfaceAlt: surfaceAlt ?? this.surfaceAlt,
+      bgTop: bgTop ?? this.bgTop,
+      bgBottom: bgBottom ?? this.bgBottom,
+      cardStart: cardStart ?? this.cardStart,
+      cardEnd: cardEnd ?? this.cardEnd,
+      glassFill: glassFill ?? this.glassFill,
+      glassBorder: glassBorder ?? this.glassBorder,
+      activeAccent: activeAccent ?? this.activeAccent,
+      cyanAccent: cyanAccent ?? this.cyanAccent,
       ink: ink ?? this.ink,
       inkSecondary: inkSecondary ?? this.inkSecondary,
-      gold: gold ?? this.gold,
-      oxblood: oxblood ?? this.oxblood,
-      hairline: hairline ?? this.hairline,
-      activeTint: activeTint ?? this.activeTint,
+      orbPrimary: orbPrimary ?? this.orbPrimary,
+      orbSecondary: orbSecondary ?? this.orbSecondary,
+      searchFill: searchFill ?? this.searchFill,
+      isDark: isDark ?? this.isDark,
     );
   }
 
@@ -72,20 +120,27 @@ class AppPalette extends ThemeExtension<AppPalette> {
   AppPalette lerp(ThemeExtension<AppPalette>? other, double t) {
     if (other is! AppPalette) return this;
     return AppPalette(
-      background: Color.lerp(background, other.background, t)!,
-      surfaceAlt: Color.lerp(surfaceAlt, other.surfaceAlt, t)!,
+      bgTop: Color.lerp(bgTop, other.bgTop, t)!,
+      bgBottom: Color.lerp(bgBottom, other.bgBottom, t)!,
+      cardStart: Color.lerp(cardStart, other.cardStart, t)!,
+      cardEnd: Color.lerp(cardEnd, other.cardEnd, t)!,
+      glassFill: Color.lerp(glassFill, other.glassFill, t)!,
+      glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
+      activeAccent: Color.lerp(activeAccent, other.activeAccent, t)!,
+      cyanAccent: Color.lerp(cyanAccent, other.cyanAccent, t)!,
       ink: Color.lerp(ink, other.ink, t)!,
       inkSecondary: Color.lerp(inkSecondary, other.inkSecondary, t)!,
-      gold: Color.lerp(gold, other.gold, t)!,
-      oxblood: Color.lerp(oxblood, other.oxblood, t)!,
-      hairline: Color.lerp(hairline, other.hairline, t)!,
-      activeTint: Color.lerp(activeTint, other.activeTint, t)!,
+      orbPrimary: Color.lerp(orbPrimary, other.orbPrimary, t)!,
+      orbSecondary: Color.lerp(orbSecondary, other.orbSecondary, t)!,
+      searchFill: Color.lerp(searchFill, other.searchFill, t)!,
+      isDark: t < 0.5 ? isDark : other.isDark,
     );
   }
 }
 
 extension PaletteContext on BuildContext {
-  AppPalette get palette => Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
+  AppPalette get palette =>
+      Theme.of(this).extension<AppPalette>() ?? AppPalette.dark;
 }
 
 class AppTheme {
@@ -93,7 +148,7 @@ class AppTheme {
   static const String chantFont = 'NotoNaskhArabic';
 
   static const double pageMargin = 20.0;
-  static const Duration fadeDuration = Duration(milliseconds: 150);
+  static const Duration fadeDuration = Duration(milliseconds: 180);
 
   static ThemeData light() => _build(AppPalette.light, Brightness.light);
   static ThemeData dark() => _build(AppPalette.dark, Brightness.dark);
@@ -101,13 +156,13 @@ class AppTheme {
   static ThemeData _build(AppPalette p, Brightness brightness) {
     final baseScheme = ColorScheme(
       brightness: brightness,
-      primary: p.gold,
-      onPrimary: p.background,
-      secondary: p.oxblood,
-      onSecondary: p.background,
-      error: p.oxblood,
-      onError: p.background,
-      surface: p.background,
+      primary: p.activeAccent,
+      onPrimary: Colors.white,
+      secondary: p.cyanAccent,
+      onSecondary: Colors.white,
+      error: const Color(0xFFFF6B8A),
+      onError: Colors.white,
+      surface: p.bgBottom,
       onSurface: p.ink,
     );
 
@@ -115,24 +170,21 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: baseScheme,
-      scaffoldBackgroundColor: p.background,
+      scaffoldBackgroundColor: p.bgBottom,
       fontFamily: uiFont,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: p.activeTint,
-      hoverColor: p.activeTint,
-      dividerColor: p.hairline,
+      dividerColor: p.glassBorder,
       dividerTheme: DividerThemeData(
-        color: p.hairline,
+        color: p.glassBorder,
         thickness: 1,
         space: 1,
       ),
       textTheme: TextTheme(
         displaySmall: TextStyle(
           fontFamily: uiFont,
-          fontSize: 28,
+          fontSize: 30,
           fontWeight: FontWeight.w700,
           color: p.ink,
-          height: 1.3,
+          height: 1.25,
         ),
         headlineMedium: TextStyle(
           fontFamily: uiFont,
@@ -183,19 +235,19 @@ class AppTheme {
         ),
       ),
       sliderTheme: SliderThemeData(
-        trackHeight: 2,
-        activeTrackColor: p.gold,
-        inactiveTrackColor: p.hairline,
-        thumbColor: p.gold,
-        overlayColor: p.gold.withValues(alpha: 0.14),
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.5),
+        trackHeight: 3,
+        activeTrackColor: p.cyanAccent,
+        inactiveTrackColor: p.glassBorder,
+        thumbColor: Colors.white,
+        overlayColor: p.cyanAccent.withValues(alpha: 0.2),
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
       ),
       extensions: [p],
     );
   }
 
-  /// Chant text style in Noto Naskh Arabic: 22-24sp base (3 user steps) with 1.9 line height.
+  /// Chant text style in Noto Naskh Arabic: 20 / 23 / 26 sp with 1.9 line height.
   static TextStyle chantTextStyle(
     BuildContext context, {
     required int sizeStep,
