@@ -382,6 +382,20 @@ class MardatAudioHandler extends BaseAudioHandler
     await super.stop();
   }
 
+  /// Stops playback and clears the current item so the mini-player hides completely
+  /// until another recording is played.
+  Future<void> dismissPlayer() async {
+    _gapTimer?.cancel();
+    _sleepTimer?.cancel();
+    _persistNow();
+    await _player.stop();
+    await super.stop();
+    _emit(PlayerSnapshot(
+      speed: _snapshot.speed,
+      repeatOne: _snapshot.repeatOne,
+    ));
+  }
+
   @override
   Future<void> seek(Duration position) async {
     if (_snapshot.audioMissing) return;

@@ -11,9 +11,13 @@ import '../widgets/editorial_header.dart';
 import '../widgets/fade_route.dart';
 import '../widgets/figma_surfaces.dart';
 import '../widgets/mini_player.dart';
+import 'coptic_tools_screens.dart';
 
-/// الموسوعة الكنسية — 7 topics; hides empty entries and shows "المحتوى غير متوفر"
-/// for topics with no available content.
+/// الموسوعة الكنسية — all 7 topics are working:
+/// - ag_copticcalendar -> interactive CopticCalendarToolScreen
+/// - ag_copticletters -> 32-letter CopticAlphabetScreen
+/// - ag_copticpops -> full list of 119 Patriarchs (name — years)
+/// - 4 full-text topics -> topic entries -> reader
 class EncyclopediaScreen extends ConsumerWidget {
   const EncyclopediaScreen({super.key});
 
@@ -31,9 +35,10 @@ class EncyclopediaScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const EditorialHeader(
-                kicker: '٧ موضوعات كنسية',
+                kicker: '٧ موضوعات وأدوات كنسية',
                 title: 'الموسوعة الكنسية',
                 showBack: true,
+                tone: HeaderBannerTone.sandstone,
               ),
               Expanded(
                 child: encAsync.when(
@@ -46,7 +51,7 @@ class EncyclopediaScreen extends ConsumerWidget {
                   data: (topics) => ListView.separated(
                     padding: const EdgeInsets.fromLTRB(
                       AppTheme.pageMargin,
-                      8,
+                      14,
                       AppTheme.pageMargin,
                       32,
                     ),
@@ -54,8 +59,54 @@ class EncyclopediaScreen extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final topic = topics[index];
+                      final isCalendar = topic.id == 'ag_copticcalendar';
+                      final isLetters = topic.id == 'ag_copticletters';
+                      final isPopes = topic.id == 'ag_copticpops';
                       final available = topic.nonEmptyEntries;
-                      final hasContent = available.isNotEmpty;
+
+                      final String subtitle;
+                      final VoidCallback? onTap;
+
+                      if (isCalendar) {
+                        subtitle = 'تحويل التواريخ · الأعياد والأصوام القبطية';
+                        onTap = () => Navigator.of(context).push(
+                              editorialFadeRoute(
+                                context,
+                                const CopticCalendarToolScreen(),
+                              ),
+                            );
+                      } else if (isLetters) {
+                        subtitle = '٣٢ حرفاً قبطياً · الشكل والاسم والنطق';
+                        onTap = () => Navigator.of(context).push(
+                              editorialFadeRoute(
+                                context,
+                                const CopticAlphabetScreen(),
+                              ),
+                            );
+                      } else if (isPopes) {
+                        subtitle =
+                            '${toArabicIndic(topic.entries.length)} بطريركاً بالتسلسل الزمني';
+                        onTap = () => Navigator.of(context).push(
+                              editorialFadeRoute(
+                                context,
+                                PatriarchsListScreen(topic: topic),
+                              ),
+                            );
+                      } else if (available.isNotEmpty) {
+                        subtitle = '${toArabicIndic(available.length)} موضوعاً';
+                        onTap = () => Navigator.of(context).push(
+                              editorialFadeRoute(
+                                context,
+                                EncyclopediaTopicScreen(
+                                  topic: topic,
+                                  entries: available,
+                                ),
+                              ),
+                            );
+                      } else {
+                        subtitle = 'المحتوى غير متوفر';
+                        onTap = null;
+                      }
 
                       return FigmaGlassCard(
                         borderRadius: 20,
@@ -63,41 +114,24 @@ class EncyclopediaScreen extends ConsumerWidget {
                           horizontal: 16,
                           vertical: 16,
                         ),
-                        onTap: hasContent
-                            ? () {
-                                Navigator.of(context).push(
-                                  editorialFadeRoute(
-                                    context,
-                                    EncyclopediaTopicScreen(
-                                      topic: topic,
-                                      entries: available,
-                                    ),
-                                  ),
-                                );
-                              }
-                            : null,
+                        onTap: onTap,
                         child: Row(
                           children: [
                             Container(
-                              width: 36,
-                              height: 36,
+                              width: 40,
+                              height: 40,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: hasContent
-                                    ? LinearGradient(
-                                        colors: [p.cardStart, p.cardEnd],
-                                      )
-                                    : null,
-                                color: hasContent ? null : p.searchFill,
+                                color: onTap != null ? p.gold : p.creamTint,
+                                borderRadius: BorderRadius.circular(13),
                               ),
                               child: Text(
                                 toArabicIndic(index + 1),
                                 style: TextStyle(
                                   fontFamily: AppTheme.uiFont,
-                                  fontSize: 15,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  color: hasContent
+                                  color: onTap != null
                                       ? Colors.white
                                       : p.inkSecondary,
                                 ),
@@ -108,39 +142,154 @@ class EncyclopediaScreen extends ConsumerWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    topic.title,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: hasContent
-                                          ? p.ink
-                                          : p.inkSecondary,
-                                    ),
-                                  ),
+                                  Text(topic.title, style: textTheme.titleMedium),
                                   const SizedBox(height: 3),
                                   Text(
-                                    hasContent
-                                        ? '${toArabicIndic(available.length)} موضوعاً'
-                                        : 'المحتوى غير متوفر',
+                                    subtitle,
                                     style: textTheme.labelSmall?.copyWith(
-                                      color: hasContent
-                                          ? p.cyanAccent
+                                      color: onTap != null
+                                          ? p.goldDark
                                           : p.oxblood,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            if (hasContent)
+                            if (onTap != null)
                               CopticIcon(
                                 CopticSvgs.chevronLeft,
                                 size: 18,
-                                color: p.cyanAccent,
+                                color: p.inkSecondary,
                               ),
                           ],
                         ),
                       );
                     },
                   ),
+                ),
+              ),
+              const MiniPlayerBar(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lists all 119 Coptic Orthodox Patriarchs by name and years exactly as in encyclopedia.json.
+class PatriarchsListScreen extends StatelessWidget {
+  const PatriarchsListScreen({super.key, required this.topic});
+
+  final EncyclopediaTopic topic;
+
+  static ({String numStr, String name, String years}) _parseRow(String raw) {
+    // Example: "001 - البابا مرقس الأول (مارمرقس الرسول) | 61-68م"
+    final pipeParts = raw.split('|');
+    final left = pipeParts.first.trim();
+    final years = pipeParts.length > 1 ? pipeParts.sublist(1).join('|').trim() : '';
+
+    final dashIdx = left.indexOf(' - ');
+    if (dashIdx > 0 && dashIdx <= 4) {
+      final numPart = left.substring(0, dashIdx).trim();
+      final namePart = left.substring(dashIdx + 3).trim();
+      final parsedNum = int.tryParse(numPart);
+      return (
+        numStr: parsedNum != null ? toArabicIndic(parsedNum) : numPart,
+        name: namePart,
+        years: years,
+      );
+    }
+    return (numStr: '', name: left, years: years);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    // Skip the first intro row if it has no "|" years and starts with "ترتيب"
+    final rows = topic.entries
+        .where((e) => !e.title.startsWith('ترتيب بطاركة'))
+        .toList(growable: false);
+
+    return Scaffold(
+      body: FigmaBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EditorialHeader(
+                kicker:
+                    'الموسوعة الكنسية · ${toArabicIndic(rows.length)} بطريركاً',
+                title: topic.title,
+                showBack: true,
+                tone: HeaderBannerTone.sandstone,
+              ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.pageMargin,
+                    12,
+                    AppTheme.pageMargin,
+                    32,
+                  ),
+                  itemCount: rows.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final parsed = _parseRow(rows[index].title);
+                    final displayNum = parsed.numStr.isNotEmpty
+                        ? parsed.numStr
+                        : toArabicIndic(index + 1);
+
+                    return FigmaGlassCard(
+                      borderRadius: 16,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: p.creamTint,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Text(
+                              displayNum,
+                              style: textTheme.labelLarge
+                                  ?.copyWith(color: p.goldDark),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  parsed.name,
+                                  style: textTheme.titleMedium
+                                      ?.copyWith(fontSize: 15),
+                                ),
+                                if (parsed.years.isNotEmpty) ...[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    parsed.years,
+                                    style: textTheme.labelSmall
+                                        ?.copyWith(color: p.goldDark),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
               const MiniPlayerBar(),
@@ -175,15 +324,17 @@ class EncyclopediaTopicScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               EditorialHeader(
-                kicker: 'الموسوعة الكنسية · ${toArabicIndic(entries.length)} بنداً',
+                kicker:
+                    'الموسوعة الكنسية · ${toArabicIndic(entries.length)} بنداً',
                 title: topic.title,
                 showBack: true,
+                tone: HeaderBannerTone.sandstone,
               ),
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                     AppTheme.pageMargin,
-                    6,
+                    12,
                     AppTheme.pageMargin,
                     32,
                   ),
@@ -215,7 +366,7 @@ class EncyclopediaTopicScreen extends StatelessWidget {
                             child: Text(
                               toArabicIndic(index + 1),
                               style: textTheme.labelLarge
-                                  ?.copyWith(color: p.cyanAccent),
+                                  ?.copyWith(color: p.goldDark),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -270,12 +421,13 @@ class EncyclopediaEntryScreen extends ConsumerWidget {
                 kicker: topicTitle,
                 title: entry.title,
                 showBack: true,
+                tone: HeaderBannerTone.sandstone,
               ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(
                     AppTheme.pageMargin,
-                    8,
+                    12,
                     AppTheme.pageMargin,
                     32,
                   ),

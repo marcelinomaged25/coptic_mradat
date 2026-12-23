@@ -143,7 +143,6 @@ class _MainShellState extends ConsumerState<MainShell> {
     ];
 
     return Scaffold(
-      extendBody: true,
       body: FigmaBackdrop(
         child: AnimatedSwitcher(
           duration: reduceMotion ? Duration.zero : AppTheme.fadeDuration,

@@ -195,7 +195,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'كتاب صوتي ونصّي لمردّات الشماس داخل الهيكل ودليل مصوّر للطقوس الكنسية القبطية الأرثوذكسية. يعمل التطبيق بالكامل بدون إنترنت ولا يطلب أي صلاحية للشبكة.',
+                        'كتاب صوتي ونصّي لمردّات الشماس داخل الهيكل ودليل مصوّر للطقوس الكنسية القبطية الأرثوذكسية.',
                         style: textTheme.bodyMedium?.copyWith(height: 1.7),
                       ),
                       const SizedBox(height: 10),

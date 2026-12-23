@@ -16,12 +16,10 @@ import 'items_screen.dart';
 import 'passion_week_screen.dart';
 import 'sections_screen.dart';
 import 'services_screen.dart';
-import 'synaxarium_screen.dart';
 
-/// الرئيسية — matching the Figma Community "Coptic Learning App" Home screen:
-/// Curved-bottom sky-blue-to-gold gradient header with Coptic cross emblem +
-/// inset white "النهاردة" daily card, followed by clean white module cards
-/// with colored rounded-square icon tiles on warm parchment (#F5F1E8).
+/// الرئيسية — Coptic Learning Figma Home:
+/// Curved sky-to-gold header with app launcher icon + inset "النهاردة" card,
+/// followed by white module cards on warm parchment (#F5F1E8).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -33,9 +31,9 @@ class HomeScreen extends ConsumerWidget {
     final favourites = ref.watch(favouritesProvider);
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 110),
+      padding: const EdgeInsets.only(bottom: 32),
       children: [
-        // Curved-bottom Sky-Blue -> Gold Header with Inset Daily Card
+        // Curved-bottom Sky-Blue -> Gold Header with App Icon & Inset Daily Card
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -67,18 +65,13 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.28),
-                        ),
-                        child: const CopticIcon(
-                          CopticSvgs.copticCross,
-                          size: 24,
-                          color: Colors.white,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: Image.asset(
+                          'assets/images/app_icon.png',
+                          width: 46,
+                          height: 46,
+                          fit: BoxFit.cover,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -95,9 +88,9 @@ class HomeScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'كتاب الشماس القبطي · بدون إنترنت',
+                              'كتاب الشماس القبطي الأرثوذكسي',
                               style: textTheme.labelSmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.9),
+                                color: Colors.white.withValues(alpha: 0.92),
                               ),
                             ),
                           ],
@@ -106,7 +99,6 @@ class HomeScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  // Inset white "النهاردة" card
                   const TodayDailyCard(),
                 ],
               ),
@@ -156,7 +148,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               _CopticModuleCard(
                 title: 'الابصلمودية',
-                subtitle: 'سنوي وكيهكي · نصوص عربية وقبطية وهزات',
+                subtitle: 'سنوي وكيهكي · عربي وقبطي وقبطي معرب',
                 tileColor: p.gold,
                 iconColor: Colors.white,
                 badgeText: '١',
@@ -200,23 +192,12 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 10),
               _CopticModuleCard(
                 title: 'الموسوعة الكنسية',
-                subtitle: 'البطاركة · رتب الشماسية · اللاهوت الطقسي',
+                subtitle: 'البطاركة · الحروف القبطية · النتيجة القبطية',
                 tileColor: p.skyBlue,
                 iconColor: Colors.white,
                 badgeText: '٥',
                 onTap: () => Navigator.of(context).push(
                   editorialFadeRoute(context, const EncyclopediaScreen()),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _CopticModuleCard(
-                title: 'السنكسار',
-                subtitle: '٣٦٦ يوماً قبطياً مرتبة حسب الشهور القبطية',
-                tileColor: p.gold,
-                iconColor: Colors.white,
-                badgeText: '٦',
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const SynaxariumScreen()),
                 ),
               ),
               const SizedBox(height: 16),

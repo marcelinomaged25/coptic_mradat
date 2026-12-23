@@ -11,6 +11,7 @@ import '../widgets/editorial_header.dart';
 import '../widgets/fade_route.dart';
 import '../widgets/figma_surfaces.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/three_track_reader.dart';
 
 /// الابصلمودية — Level 1: Two books (سنوي & كيهكي).
 class AbsolemodyScreen extends ConsumerWidget {
@@ -305,8 +306,8 @@ class AbsolemodyDayScreen extends StatelessWidget {
   }
 }
 
-/// Level 3: Hymn reader showing Arabic `body`, Coptic `coptic` (AvvaShenouda),
-/// and `note` (hazzat / performance note) as a ruled aside.
+/// Level 3: Hymn reader showing three tracks (عربي / قبطي / قبطي معرب)
+/// and `note` (hazzat / performance note) as a gold-ruled aside.
 class AbsolemodyHymnReaderScreen extends ConsumerWidget {
   const AbsolemodyHymnReaderScreen({
     super.key,
@@ -322,6 +323,7 @@ class AbsolemodyHymnReaderScreen extends ConsumerWidget {
     final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final settings = ref.watch(settingsProvider);
+    final tracks = HymnTracks.parse(body: item.body, coptic: item.coptic);
 
     return Scaffold(
       body: FigmaBackdrop(
@@ -334,30 +336,20 @@ class AbsolemodyHymnReaderScreen extends ConsumerWidget {
                 kicker: kicker,
                 title: item.title,
                 showBack: true,
+                tone: HeaderBannerTone.gold,
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.pageMargin,
-                    8,
-                    AppTheme.pageMargin,
-                    32,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (item.note.isNotEmpty) ...[
-                        // Hazzat / performance note as a ruled aside (not inline)
-                        Container(
+                child: ThreeTrackHymnReader(
+                  tracks: tracks,
+                  textSizeStep: settings.textSizeStep,
+                  topAside: item.note.isNotEmpty
+                      ? Container(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                           decoration: BoxDecoration(
-                            color: p.searchFill,
+                            color: p.creamTint,
                             borderRadius: BorderRadius.circular(14),
                             border: Border(
-                              right: BorderSide(
-                                color: p.cyanAccent,
-                                width: 3,
-                              ),
+                              right: BorderSide(color: p.gold, width: 3),
                             ),
                           ),
                           child: Column(
@@ -366,7 +358,7 @@ class AbsolemodyHymnReaderScreen extends ConsumerWidget {
                               Text(
                                 'ملاحظة الأداء والهزات',
                                 style: textTheme.labelSmall?.copyWith(
-                                  color: p.cyanAccent,
+                                  color: p.goldDark,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -378,45 +370,8 @@ class AbsolemodyHymnReaderScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                      if (item.body.isNotEmpty) ...[
-                        FigmaGlassCard(
-                          borderRadius: 24,
-                          padding: const EdgeInsets.all(20),
-                          child: MixedCopticArabicText(
-                            text: item.body,
-                            textSizeStep: settings.textSizeStep,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                      if (item.coptic.isNotEmpty)
-                        FigmaGlassCard(
-                          borderRadius: 24,
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                'النص القبطي',
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: p.cyanAccent,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              MixedCopticArabicText(
-                                text: item.coptic,
-                                textSizeStep: settings.textSizeStep,
-                                forceCopticFont: true,
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
+                        )
+                      : null,
                 ),
               ),
               const MiniPlayerBar(),

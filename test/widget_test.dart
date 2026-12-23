@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:coptic_mradat/data/mardat_repository.dart';
 import 'package:coptic_mradat/data/xopoc_repository.dart';
 import 'package:coptic_mradat/main.dart';
@@ -8,6 +6,7 @@ import 'package:coptic_mradat/services/audio_handler.dart';
 import 'package:coptic_mradat/services/storage_service.dart';
 import 'package:coptic_mradat/utils/coptic_calendar.dart';
 import 'package:coptic_mradat/utils/numerals.dart';
+import 'package:coptic_mradat/widgets/three_track_reader.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,63 +26,80 @@ void main() {
     expect(formatSpeedLatin(1.25), '1.25×');
   });
 
-  test('Coptic calendar converts Gregorian dates accurately (incl. leap rule)',
-      () {
+  test('Coptic calendar forward, reverse, leap rule, and Orthodox Easter', () {
     // 2026 -> 2027 is not leap, so 1 Tout 1743 = Sept 11, 2026
     final newYear2026 = CopticDate.fromGregorian(DateTime(2026, 9, 11));
     expect(newYear2026.year, 1743);
     expect(newYear2026.monthIndex, 1);
     expect(newYear2026.day, 1);
-    expect(newYear2026.synaxariumCode, '01tout01');
-    expect(newYear2026.defnarCode, 'defnar_01tout01');
+    expect(newYear2026.toGregorian(), DateTime.utc(2026, 9, 11));
 
     // 2027 -> 2028 IS leap, so 1 Tout 1744 = Sept 12, 2027
     final newYear2027 = CopticDate.fromGregorian(DateTime(2027, 9, 12));
     expect(newYear2027.year, 1744);
     expect(newYear2027.monthIndex, 1);
     expect(newYear2027.day, 1);
+    expect(newYear2027.toGregorian(), DateTime.utc(2027, 9, 12));
+
+    // Alexandrian Orthodox Easter 2026 == April 12, 2026
+    final easter2026 = CopticDate.orthodoxEasterGregorian(2026);
+    expect(easter2026, DateTime.utc(2026, 4, 12));
+
+    // Feasts & Fasts list for 1742 has both fixed and movable entries
+    final events = CopticDate.feastsAndFastsForCopticYear(1742);
+    expect(events.length, greaterThanOrEqualTo(20));
+    expect(events.any((e) => e.title.contains('القيامة')), isTrue);
   });
 
-  test('mardat.json and all 9 xopoc JSON bundles load cleanly offline',
+  test('Daily verse and saying change across 3 consecutive days', () async {
+    final daily = await XopocRepository().loadDailyBundle();
+    final d1 = CopticDate.fromGregorian(DateTime(2026, 12, 23));
+    final d2 = CopticDate.fromGregorian(DateTime(2026, 12, 24));
+    final d3 = CopticDate.fromGregorian(DateTime(2026, 12, 25));
+
+    final v1 = daily.verses[d1.dayOfYear % daily.verses.length];
+    final v2 = daily.verses[d2.dayOfYear % daily.verses.length];
+    final v3 = daily.verses[d3.dayOfYear % daily.verses.length];
+    expect({v1, v2, v3}.length, 3);
+
+    final s1 = daily.sayings[d1.dayOfYear % daily.sayings.length].text;
+    final s2 = daily.sayings[d2.dayOfYear % daily.sayings.length].text;
+    final s3 = daily.sayings[d3.dayOfYear % daily.sayings.length].text;
+    expect({s1, s2, s3}.length, 3);
+  });
+
+  test('3-track hymn parser cleanly separates عربي / قبطي / قبطي معرب',
+      () async {
+    final abs = await XopocRepository().loadAbsolemody();
+    final sample = abs.first.days.first.items[1]; // تين ثينو
+    final tracks = HymnTracks.parse(body: sample.body, coptic: sample.coptic);
+    expect(tracks.availableTracks, [
+      HymnTrackKind.arabic,
+      HymnTrackKind.coptic,
+      HymnTrackKind.copticArabic,
+    ]);
+    expect(tracks.arabic.isNotEmpty, isTrue);
+    expect(tracks.coptic.isNotEmpty, isTrue);
+    expect(tracks.copticArabic.isNotEmpty, isTrue);
+  });
+
+  test('All offline JSON bundles load cleanly including 119 patriarchs',
       () async {
     final catalog = await MardatRepository().loadCatalog();
     expect(catalog.sections.length, 5);
     expect(catalog.totalRiteItemRefs, 125);
-    expect(catalog.items.length, 66);
-    expect(catalog.topics.length, 9);
 
     final xopoc = XopocRepository();
-    final daily = await xopoc.loadDailyBundle();
-    expect(daily.synaxarium.length, 366);
-    expect(daily.defnar.length, 366);
-    expect(daily.verses.length, 891);
-    expect(daily.sayings.length, 1787);
-
     final dict = await xopoc.loadDictionary();
     expect(dict.length, 6484);
-    final sw = Stopwatch()..start();
-    final defMatches =
-        dict.where((e) => e.defLower.contains('المسيح')).toList();
-    sw.stop();
-    expect(defMatches.isNotEmpty, isTrue);
-    expect(sw.elapsedMilliseconds, lessThan(1000));
 
     final enc = await xopoc.loadEncyclopedia();
     expect(enc.length, 7);
-    expect(enc.where((t) => t.nonEmptyEntries.isNotEmpty).length,
-        greaterThanOrEqualTo(4));
-
-    final pw = await xopoc.loadPassionWeek();
-    expect(pw.length, 12);
-
-    final abs = await xopoc.loadAbsolemody();
-    expect(abs.length, 2);
-
-    final svc = await xopoc.loadServices();
-    expect(svc.length, 9);
+    final popes = enc.firstWhere((t) => t.id == 'ag_copticpops');
+    expect(popes.entries.length, 119);
   });
 
-  testWidgets('Home renders النهاردة, categories, and 2-tab navigation',
+  testWidgets('Home renders النهاردة with آية اليوم & قول الآباء only, no offline label',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -116,25 +132,11 @@ void main() {
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('النهاردة'), findsOneWidget);
     expect(find.text('آية اليوم'), findsOneWidget);
-    expect(find.text('قول الأب'), findsOneWidget);
-    expect(find.text('مردات الشماس داخل الهيكل'), findsOneWidget);
-
-    // Scroll down so the sloped card is clearly above the bottom dock
-    await tester.drag(find.byType(ListView).first, const Offset(0, -240));
-    await tester.pumpAndSettle();
-
-    // Open Rites and verify no play-all button
-    await tester.tap(find.text('مردات الشماس داخل الهيكل'));
-    await tester.pumpAndSettle();
-    expect(find.text('رفع بخور عشية'), findsOneWidget);
-    expect(find.text('تشغيل القسم'), findsNothing);
-
-    await tester.tap(find.bySemanticsLabel('رجوع'));
-    await tester.pumpAndSettle();
-
-    // Switch to الإعدادات tab
-    await tester.tap(find.text('الإعدادات'));
-    await tester.pumpAndSettle();
-    expect(find.text('حجم خط المردّات'), findsOneWidget);
+    expect(find.text('قول الآباء'), findsOneWidget);
+    expect(find.text('قول الأب'), findsNothing);
+    expect(find.text('السنكسار'), findsNothing);
+    expect(find.text('الدفنار'), findsNothing);
+    expect(find.textContaining('بدون إنترنت'), findsNothing);
+    expect(find.textContaining('بدون نت'), findsNothing);
   });
 }

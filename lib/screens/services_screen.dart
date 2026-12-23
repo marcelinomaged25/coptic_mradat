@@ -7,11 +7,11 @@ import '../services/wakelock_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
-import '../widgets/coptic_text_view.dart';
 import '../widgets/editorial_header.dart';
 import '../widgets/fade_route.dart';
 import '../widgets/figma_surfaces.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/three_track_reader.dart';
 
 /// خدمات طقسية — 9 church services (117 parts of full rite text).
 class ServicesScreen extends ConsumerWidget {
@@ -244,6 +244,7 @@ class _ServiceReaderScreenState extends ConsumerState<ServiceReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
+    final tracks = HymnTracks.parse(body: widget.part.body);
 
     return Scaffold(
       body: FigmaBackdrop(
@@ -256,24 +257,13 @@ class _ServiceReaderScreenState extends ConsumerState<ServiceReaderScreen> {
                 kicker: '${widget.serviceTitle} · الشاشة تبقى مضاءة',
                 title: widget.part.title,
                 showBack: true,
+                tone: HeaderBannerTone.sky,
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.pageMargin,
-                    8,
-                    AppTheme.pageMargin,
-                    36,
-                  ),
-                  child: FigmaGlassCard(
-                    borderRadius: 24,
-                    padding: const EdgeInsets.all(22),
-                    child: MixedCopticArabicText(
-                      text: widget.part.body,
-                      textSizeStep: settings.textSizeStep,
-                      largeReader: true,
-                    ),
-                  ),
+                child: ThreeTrackHymnReader(
+                  tracks: tracks,
+                  textSizeStep: settings.textSizeStep,
+                  largeReader: true,
                 ),
               ),
               const MiniPlayerBar(),

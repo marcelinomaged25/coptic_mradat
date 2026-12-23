@@ -6,11 +6,11 @@ import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
-import '../widgets/coptic_text_view.dart';
 import '../widgets/editorial_header.dart';
 import '../widgets/fade_route.dart';
 import '../widgets/figma_surfaces.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/three_track_reader.dart';
 
 /// دلال أسبوع الآلام — Level 1: 12 days (أحد الشعانين .. سبت النور).
 class PassionWeekScreen extends ConsumerWidget {
@@ -314,7 +314,7 @@ class PassionHourScreen extends StatelessWidget {
   }
 }
 
-/// Level 3: Passion Week item reader with Coptic + Arabic rendering.
+/// Level 3: Passion Week item reader with 3-track Coptic/Arabic separation.
 class PassionItemReaderScreen extends ConsumerWidget {
   const PassionItemReaderScreen({
     super.key,
@@ -328,6 +328,7 @@ class PassionItemReaderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final tracks = HymnTracks.parse(body: item.body);
 
     return Scaffold(
       body: FigmaBackdrop(
@@ -340,23 +341,12 @@ class PassionItemReaderScreen extends ConsumerWidget {
                 kicker: kicker,
                 title: item.title,
                 showBack: true,
+                tone: HeaderBannerTone.sandstone,
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.pageMargin,
-                    8,
-                    AppTheme.pageMargin,
-                    32,
-                  ),
-                  child: FigmaGlassCard(
-                    borderRadius: 24,
-                    padding: const EdgeInsets.all(22),
-                    child: MixedCopticArabicText(
-                      text: item.body,
-                      textSizeStep: settings.textSizeStep,
-                    ),
-                  ),
+                child: ThreeTrackHymnReader(
+                  tracks: tracks,
+                  textSizeStep: settings.textSizeStep,
                 ),
               ),
               const MiniPlayerBar(),
