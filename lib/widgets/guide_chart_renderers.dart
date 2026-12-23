@@ -1175,153 +1175,441 @@ class _ChurchPlanChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final planType = (chart.extra['planType'] as String?) ?? 'directions';
-    final planWidth = isWide ? 520.0 : 340.0;
-    final planHeight = planType == 'directions' ? 370.0 : 440.0;
 
-    return Center(
-      child: Container(
-        width: planWidth,
-        height: planHeight,
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border.all(color: c.hairline, width: 1),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _ChurchPlanPainter(planType: planType, c: c),
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxW = constraints.maxWidth.isFinite ? constraints.maxWidth : 356.0;
+        final planWidth = math.min(maxW, isWide ? 520.0 : 358.0);
+        final planHeight = switch (planType) {
+          'directions' => isWide ? 390.0 : 370.0,
+          'doxology' => isWide ? 490.0 : 450.0,
+          _ => isWide ? 470.0 : 435.0,
+        };
+
+        return Center(
+          child: Container(
+            width: planWidth,
+            height: planHeight,
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border.all(color: c.hairline, width: 1),
+              borderRadius: BorderRadius.circular(14),
             ),
-            if (planType == 'directions') ..._buildDirectionsLabels(c),
-            if (planType == 'doxology') ..._buildDoxologyLabels(c),
-            if (planType == 'praxis') ..._buildPraxisLabels(c),
-          ],
-        ),
-      ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _ChurchPlanPainter(planType: planType, c: c),
+                  ),
+                ),
+                if (planType == 'directions')
+                  ..._buildDirectionsLabels(c, planWidth, planHeight),
+                if (planType == 'doxology')
+                  ..._buildDoxologyOverlay(c, planWidth, planHeight),
+                if (planType == 'praxis')
+                  ..._buildPraxisOverlay(c, planWidth, planHeight),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
-  List<Widget> _buildDirectionsLabels(ChartColors c) {
+  List<Widget> _buildDirectionsLabels(ChartColors c, double w, double h) {
     return [
-      Align(
-        alignment: const Alignment(0, -0.84),
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.50,
+        v: 0.10,
+        boxW: 90,
+        boxH: 30,
         child: _PlanLabel('الشرق', c: c, bold: true, accent: true),
       ),
-      Align(
-        alignment: const Alignment(0, -0.18),
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.50,
+        v: 0.41,
+        boxW: 90,
+        boxH: 30,
         child: _PlanLabel('المذبح', c: c, bold: true, oxblood: true),
       ),
-      Align(
-        alignment: const Alignment(0.74, -0.18),
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.78,
+        v: 0.41,
+        boxW: 92,
+        boxH: 30,
         child: _PlanLabel('جهة قبلي', c: c, bold: true),
       ),
-      Align(
-        alignment: const Alignment(-0.74, -0.18),
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.22,
+        v: 0.41,
+        boxW: 92,
+        boxH: 30,
         child: _PlanLabel('جهة بحري', c: c, bold: true),
       ),
-      Align(
-        alignment: const Alignment(0, 0.42),
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.50,
+        v: 0.68,
+        boxW: 105,
+        boxH: 30,
         child: _PlanLabel('جهة الغرب', c: c, bold: true),
       ),
-      Align(
-        alignment: const Alignment(0, 0.78),
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.50,
+        v: 0.88,
+        boxW: 140,
+        boxH: 30,
         child: _PlanLabel('عتبة باب الهيكل', c: c, accent: true),
       ),
     ];
   }
 
-  List<Widget> _buildDoxologyLabels(ChartColors c) {
+  /// Common sanctuary + nave blocks shared by Doxology and Praxis incense charts:
+  /// المذبح (top shaded box), عتبة باب الهيكل (shaded rounded bar),
+  /// باب الهيكل القبلي (right), باب الهيكل البحري (left),
+  /// صفوف السيدات (right rectangle), صفوف الرجال (left rectangle), اللقان (bottom center).
+  List<Widget> _buildCommonIncenseBlocks(
+    ChartColors c,
+    double w,
+    double h, {
+    required double seatingTopV,
+    required double seatingBottomV,
+    required double lakanV,
+  }) {
+    final shadedFill = c.isDark
+        ? const Color(0xFF282D3A)
+        : const Color(0xFFE6DEC8);
+    final blockBorder = c.isDark
+        ? c.ink.withValues(alpha: 0.65)
+        : c.ink.withValues(alpha: 0.75);
+
     return [
-      Align(
-        alignment: const Alignment(0, -0.90),
-        child: _PlanLabel('المدخل', c: c, bold: true, accent: true),
+      // المذبح (top center shaded rectangle)
+      Positioned(
+        left: w * 0.40,
+        top: h * 0.035,
+        width: w * 0.20,
+        height: h * 0.098,
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: shadedFill,
+            border: Border.all(color: blockBorder, width: 1.3),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                'المذبح',
+                style: TextStyle(
+                  fontFamily: AppTheme.chantFont,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: c.ink,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      Align(
-        alignment: const Alignment(0, -0.68),
-        child: _PlanLabel('عتبة باب الهيكل', c: c, bold: true),
+      // عتبة باب الهيكل (shaded rounded rectangle below المذبح)
+      Positioned(
+        left: w * 0.32,
+        top: h * 0.165,
+        width: w * 0.36,
+        height: h * 0.072,
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: shadedFill,
+            border: Border.all(color: blockBorder, width: 1.3),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                'عتبة باب الهيكل',
+                style: TextStyle(
+                  fontFamily: AppTheme.uiFont,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: c.ink,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      Align(
-        alignment: const Alignment(0.68, -0.48),
-        child: _PlanLabel('باب الهيكل القبلي', c: c),
+      // باب الهيكل القبلي (top right, above right sanctuary door notch)
+      Positioned(
+        left: w * 0.69,
+        top: h * 0.172,
+        width: w * 0.27,
+        height: h * 0.064,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'باب الهيكل القبلي',
+              style: TextStyle(
+                fontFamily: AppTheme.uiFont,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: c.ink,
+              ),
+            ),
+          ),
+        ),
       ),
-      Align(
-        alignment: const Alignment(-0.68, -0.48),
-        child: _PlanLabel('باب الهيكل البحري', c: c),
+      // باب الهيكل البحري (top left, above left sanctuary door notch)
+      Positioned(
+        left: w * 0.04,
+        top: h * 0.172,
+        width: w * 0.27,
+        height: h * 0.064,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'باب الهيكل البحري',
+              style: TextStyle(
+                fontFamily: AppTheme.uiFont,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: c.ink,
+              ),
+            ),
+          ),
+        ),
       ),
-      Align(
-        alignment: const Alignment(0.56, 0.14),
-        child: _PlanLabel('صفوف السيدات', c: c, bold: true),
+      // صفوف السيدات (right nave seating block)
+      Positioned(
+        left: w * 0.61,
+        top: h * seatingTopV,
+        width: w * 0.26,
+        height: h * (seatingBottomV - seatingTopV),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: blockBorder, width: 1.3),
+          ),
+          child: Text(
+            'صفوف\nالسيدات',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: AppTheme.chantFont,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: c.ink,
+              height: 1.5,
+            ),
+          ),
+        ),
       ),
-      Align(
-        alignment: const Alignment(-0.56, 0.14),
-        child: _PlanLabel('صفوف الرجال', c: c, bold: true),
+      // صفوف الرجال (left nave seating block)
+      Positioned(
+        left: w * 0.13,
+        top: h * seatingTopV,
+        width: w * 0.26,
+        height: h * (seatingBottomV - seatingTopV),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: blockBorder, width: 1.3),
+          ),
+          child: Text(
+            'صفوف\nالرجال',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: AppTheme.chantFont,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: c.ink,
+              height: 1.5,
+            ),
+          ),
+        ),
       ),
-      Align(
-        alignment: const Alignment(0, 0.88),
-        child: _PlanLabel('الإيغان', c: c, bold: true, accent: true),
-      ),
-      // Numbered stops 1 -> 2
-      Align(
-        alignment: const Alignment(-0.40, -0.30),
-        child: _GoldBadge(text: '١', c: c, size: 24),
-      ),
-      Align(
-        alignment: const Alignment(0.40, -0.30),
-        child: _GoldBadge(text: '٢', c: c, size: 24, emphasis: true),
+      // اللقان (lower central aisle between seating blocks)
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.50,
+        v: lakanV,
+        boxW: 54,
+        boxH: 22,
+        child: Text(
+          'اللقان',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: AppTheme.uiFont,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: c.ink,
+          ),
+        ),
       ),
     ];
   }
 
-  List<Widget> _buildPraxisLabels(ChartColors c) {
+  /// Chart 6: دورة بخور الذكصولوجيات
+  /// Starts on left side under عتبة باب الهيكل ("بداية"), goes North (left) bowing at باب الهيكل البحري,
+  /// down outside صفوف الرجال, behind صفوف الرجال, UP central aisle (badge ١),
+  /// crosses diagonally up-right to باب الهيكل القبلي, down outside صفوف السيدات,
+  /// behind صفوف السيدات, and UP central aisle (badge ٢) straight back to عتبة باب الهيكل.
+  List<Widget> _buildDoxologyOverlay(ChartColors c, double w, double h) {
     return [
-      Align(
-        alignment: const Alignment(0, -0.90),
-        child: _PlanLabel('المدخل', c: c, bold: true, accent: true),
+      ..._buildCommonIncenseBlocks(
+        c,
+        w,
+        h,
+        seatingTopV: 0.42,
+        seatingBottomV: 0.86,
+        lakanV: 0.825,
       ),
-      Align(
-        alignment: const Alignment(0, -0.68),
-        child: _PlanLabel('عتبة باب الهيكل', c: c, bold: true),
+      // بداية label on left-of-center under عتبة باب الهيكل
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.445,
+        v: 0.262,
+        boxW: 44,
+        boxH: 20,
+        child: Text(
+          'بداية',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: AppTheme.uiFont,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: c.oxblood,
+          ),
+        ),
       ),
-      Align(
-        alignment: const Alignment(0.68, -0.48),
-        child: _PlanLabel('باب الهيكل القبلي', c: c),
+      // Central aisle badges ١ (lower) and ٢ (upper) between the two upward tracks
+      _posBadge(
+        w: w,
+        h: h,
+        u: 0.50,
+        v: 0.640,
+        size: 22,
+        child: _GoldBadge(text: '١', c: c, size: 22),
       ),
-      Align(
-        alignment: const Alignment(-0.68, -0.48),
-        child: _PlanLabel('باب الهيكل البحري', c: c),
-      ),
-      Align(
-        alignment: const Alignment(0.56, 0.22),
-        child: _PlanLabel('صفوف السيدات', c: c),
-      ),
-      Align(
-        alignment: const Alignment(-0.56, 0.22),
-        child: _PlanLabel('صفوف الرجال', c: c),
-      ),
-      Align(
-        alignment: const Alignment(0, 0.88),
-        child: _PlanLabel('الإيغان', c: c, bold: true, accent: true),
-      ),
-      // 4 numbered points: two at top doors, one bottom-right, one bottom-left
-      Align(
-        alignment: const Alignment(0.36, -0.34),
-        child: _GoldBadge(text: '١', c: c, size: 24),
-      ),
-      Align(
-        alignment: const Alignment(-0.36, -0.34),
-        child: _GoldBadge(text: '٢', c: c, size: 24),
-      ),
-      Align(
-        alignment: const Alignment(0.36, 0.56),
-        child: _GoldBadge(text: '٣', c: c, size: 24),
-      ),
-      Align(
-        alignment: const Alignment(-0.36, 0.56),
-        child: _GoldBadge(text: '٤', c: c, size: 24, emphasis: true),
+      _posBadge(
+        w: w,
+        h: h,
+        u: 0.50,
+        v: 0.520,
+        size: 22,
+        child: _GoldBadge(text: '٢', c: c, size: 22, emphasis: true),
       ),
     ];
+  }
+
+  /// Chart 9: دورة بخور الإبركسيس
+  /// Stays strictly in the inner/front chorus (الخورس الداخلي) without descending around the nave seating:
+  /// Starts right-of-center under عتبة باب الهيكل ("بداية"), goes South (right) to باب الهيكل القبلي (badge ١),
+  /// U-turns at right chorus edge, sweeps all the way North (left) to باب الهيكل البحري (badge ٢),
+  /// U-turns at left chorus edge, returns right in front of صفوف الرجال, and goes straight up to عتبة باب الهيكل.
+  List<Widget> _buildPraxisOverlay(ChartColors c, double w, double h) {
+    return [
+      ..._buildCommonIncenseBlocks(
+        c,
+        w,
+        h,
+        seatingTopV: 0.495,
+        seatingBottomV: 0.89,
+        lakanV: 0.855,
+      ),
+      // بداية label on right-of-center under عتبة باب الهيكل
+      _posCenter(
+        w: w,
+        h: h,
+        u: 0.550,
+        v: 0.262,
+        boxW: 44,
+        boxH: 20,
+        child: Text(
+          'بداية',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: AppTheme.uiFont,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: c.oxblood,
+          ),
+        ),
+      ),
+      // Badge ١ inside the South Sanctuary Door notch (باب الهيكل القبلي)
+      _posBadge(
+        w: w,
+        h: h,
+        u: 0.790,
+        v: 0.345,
+        size: 22,
+        child: _GoldBadge(text: '١', c: c, size: 22),
+      ),
+      // Badge ٢ inside the North Sanctuary Door notch (باب الهيكل البحري)
+      _posBadge(
+        w: w,
+        h: h,
+        u: 0.210,
+        v: 0.392,
+        size: 22,
+        child: _GoldBadge(text: '٢', c: c, size: 22, emphasis: true),
+      ),
+    ];
+  }
+
+  static Widget _posBadge({
+    required double w,
+    required double h,
+    required double u,
+    required double v,
+    required double size,
+    required Widget child,
+  }) {
+    return Positioned(
+      left: w * u - size / 2,
+      top: h * v - size / 2,
+      width: size,
+      height: size,
+      child: child,
+    );
+  }
+
+  static Widget _posCenter({
+    required double w,
+    required double h,
+    required double u,
+    required double v,
+    required double boxW,
+    required double boxH,
+    required Widget child,
+  }) {
+    return Positioned(
+      left: w * u - boxW / 2,
+      top: h * v - boxH / 2,
+      width: boxW,
+      height: boxH,
+      child: Center(child: child),
+    );
   }
 }
 
@@ -1380,25 +1668,24 @@ class _ChurchPlanPainter extends CustomPainter {
       ..strokeWidth = 1.4
       ..style = PaintingStyle.stroke;
 
+    final routeColor = c.gold;
     final goldDashed = Paint()
-      ..color = c.gold
-      ..strokeWidth = 1.8
+      ..color = routeColor
+      ..strokeWidth = 1.7
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
     final w = size.width;
     final h = size.height;
+    Offset pt(double u, double v) => Offset(w * u, h * v);
 
     if (planType == 'directions') {
-      // Apse curve at top (East)
       final apseRect = Rect.fromLTWH(w * 0.18, h * 0.08, w * 0.64, h * 0.34);
       canvas.drawArc(apseRect, math.pi, math.pi, false, wallPaint);
-      // Outer sanctuary walls
       canvas.drawRect(
         Rect.fromLTWH(w * 0.14, h * 0.25, w * 0.72, h * 0.56),
         wallPaint,
       );
-      // Central altar square
       final altarPaint = Paint()
         ..color = c.oxblood
         ..strokeWidth = 1.6
@@ -1411,69 +1698,145 @@ class _ChurchPlanPainter extends CustomPainter {
         ),
         altarPaint,
       );
-      // Threshold line
-      canvas.drawLine(
-        Offset(w * 0.14, h * 0.81),
-        Offset(w * 0.86, h * 0.81),
-        goldDashed,
-      );
+      _drawDashedSegment(canvas, pt(0.14, 0.81), pt(0.86, 0.81), goldDashed);
       return;
     }
 
-    // Doxology & Praxis architectural nave
-    canvas.drawRect(
-      Rect.fromLTWH(w * 0.08, h * 0.12, w * 0.84, h * 0.78),
-      wallPaint,
-    );
-    // Sanctuary threshold
-    canvas.drawLine(
-      Offset(w * 0.08, h * 0.24),
-      Offset(w * 0.92, h * 0.24),
-      wallPaint,
-    );
-    // Women (right) and Men (left) nave seating blocks
-    canvas.drawRect(
-      Rect.fromLTWH(w * 0.57, h * 0.34, w * 0.30, h * 0.40),
-      wallPaint,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(w * 0.13, h * 0.34, w * 0.30, h * 0.40),
-      wallPaint,
-    );
-
-    // Dashed gold incense route
-    final route = Path();
     if (planType == 'doxology') {
-      route
-        ..moveTo(w * 0.50, h * 0.24)
-        ..lineTo(w * 0.30, h * 0.32)
-        ..lineTo(w * 0.30, h * 0.80)
-        ..lineTo(w * 0.70, h * 0.80)
-        ..lineTo(w * 0.70, h * 0.32)
-        ..lineTo(w * 0.50, h * 0.24);
-    } else {
-      // Praxis: tighter circuit around 4 points
-      route
-        ..moveTo(w * 0.68, h * 0.33)
-        ..lineTo(w * 0.68, h * 0.78)
-        ..lineTo(w * 0.32, h * 0.78)
-        ..lineTo(w * 0.32, h * 0.33)
-        ..lineTo(w * 0.68, h * 0.33);
+      // Full nave circuit matching دورة بخور الذكصولوجيات reference diagram
+      final pts = <Offset>[
+        pt(0.445, 0.292), // Start under بداية
+        pt(0.445, 0.360), // Down into front chorus
+        pt(0.240, 0.360), // Left to North Sanctuary Door notch
+        pt(0.240, 0.275), // Notch up to باب الهيكل البحري
+        pt(0.170, 0.275), // Across North door
+        pt(0.170, 0.360), // Notch down
+        pt(0.070, 0.360), // Left to outer North aisle
+        pt(0.070, 0.920), // Down outer North wall beside صفوف الرجال
+        pt(0.445, 0.920), // Right behind صفوف الرجال
+        pt(0.445, 0.455), // Up central aisle (1st pass, left of ١ & ٢)
+        pt(0.630, 0.345), // Diagonal up-right crossover above ٢ toward South
+        pt(0.760, 0.345), // Right to South Sanctuary Door notch
+        pt(0.760, 0.270), // Notch up to باب الهيكل القبلي
+        pt(0.830, 0.270), // Across South door
+        pt(0.830, 0.345), // Notch down
+        pt(0.930, 0.345), // Right to outer South aisle
+        pt(0.930, 0.920), // Down outer South wall beside صفوف السيدات
+        pt(0.555, 0.920), // Left behind صفوف السيدات
+        pt(0.555, 0.242), // Straight up central aisle (2nd pass) to عتبة باب الهيكل
+      ];
+      for (int i = 0; i < pts.length - 1; i++) {
+        _drawDashedSegment(canvas, pts[i], pts[i + 1], goldDashed);
+      }
+
+      // Directional arrowheads along the Doxology circuit
+      _drawFilledArrow(canvas, pt(0.445, 0.342), const Offset(0, 1), routeColor);
+      _drawFilledArrow(canvas, pt(0.340, 0.360), const Offset(-1, 0), routeColor);
+      _drawFilledArrow(canvas, pt(0.110, 0.360), const Offset(-1, 0), routeColor);
+      _drawFilledArrow(canvas, pt(0.070, 0.635), const Offset(0, 1), routeColor);
+      _drawFilledArrow(canvas, pt(0.260, 0.920), const Offset(1, 0), routeColor);
+      _drawFilledArrow(canvas, pt(0.445, 0.580), const Offset(0, -1), routeColor);
+
+      // Two arrowheads along the diagonal crossover segment
+      final diagDir = Offset((0.630 - 0.445) * w, (0.345 - 0.455) * h);
+      _drawFilledArrow(
+        canvas,
+        Offset.lerp(pt(0.445, 0.455), pt(0.630, 0.345), 0.38)!,
+        diagDir,
+        routeColor,
+      );
+      _drawFilledArrow(
+        canvas,
+        Offset.lerp(pt(0.445, 0.455), pt(0.630, 0.345), 0.86)!,
+        diagDir,
+        routeColor,
+      );
+
+      _drawFilledArrow(canvas, pt(0.715, 0.345), const Offset(1, 0), routeColor);
+      _drawFilledArrow(canvas, pt(0.930, 0.635), const Offset(0, 1), routeColor);
+      _drawFilledArrow(canvas, pt(0.740, 0.920), const Offset(-1, 0), routeColor);
+      _drawFilledArrow(canvas, pt(0.555, 0.580), const Offset(0, -1), routeColor);
+      _drawFilledArrow(canvas, pt(0.555, 0.244), const Offset(0, -1), routeColor);
+      return;
     }
-    _drawDashedPath(canvas, route, goldDashed);
+
+    // Praxis (دورة بخور الإبركسيس): inner/front chorus circuit only
+    final pts = <Offset>[
+      pt(0.550, 0.292), // Start under بداية (right-of-center)
+      pt(0.550, 0.365), // Down into front chorus
+      pt(0.750, 0.365), // Right to South Sanctuary Door notch
+      pt(0.750, 0.275), // Notch up around badge ١ (باب الهيكل القبلي)
+      pt(0.830, 0.275), // Across South door
+      pt(0.830, 0.365), // Notch down
+      pt(0.930, 0.365), // Right to South edge of inner chorus
+      pt(0.930, 0.415), // Short U-turn step down
+      pt(0.250, 0.415), // Long sweep Left across inner chorus to North Door notch
+      pt(0.250, 0.295), // Notch up around badge ٢ (باب الهيكل البحري)
+      pt(0.170, 0.295), // Across North door
+      pt(0.170, 0.415), // Notch down
+      pt(0.070, 0.415), // Left to North edge of inner chorus
+      pt(0.070, 0.462), // Short U-turn step down
+      pt(0.450, 0.462), // Return Right in front of صفوف الرجال
+      pt(0.450, 0.242), // Straight Up back to عتبة باب الهيكل
+    ];
+    for (int i = 0; i < pts.length - 1; i++) {
+      _drawDashedSegment(canvas, pts[i], pts[i + 1], goldDashed);
+    }
+
+    // Directional arrowheads along the Praxis inner-chorus circuit
+    _drawFilledArrow(canvas, pt(0.550, 0.340), const Offset(0, 1), routeColor);
+    _drawFilledArrow(canvas, pt(0.715, 0.365), const Offset(1, 0), routeColor);
+    _drawFilledArrow(canvas, pt(0.930, 0.412), const Offset(0, 1), routeColor);
+    _drawFilledArrow(canvas, pt(0.680, 0.415), const Offset(-1, 0), routeColor);
+    _drawFilledArrow(canvas, pt(0.355, 0.415), const Offset(-1, 0), routeColor);
+    _drawFilledArrow(canvas, pt(0.105, 0.415), const Offset(-1, 0), routeColor);
+    _drawFilledArrow(canvas, pt(0.070, 0.459), const Offset(0, 1), routeColor);
+    _drawFilledArrow(canvas, pt(0.245, 0.462), const Offset(1, 0), routeColor);
+    _drawFilledArrow(canvas, pt(0.450, 0.335), const Offset(0, -1), routeColor);
   }
 
-  void _drawDashedPath(Canvas canvas, Path path, Paint paint) {
-    for (final metric in path.computeMetrics()) {
-      double dist = 0;
-      const dashLen = 7.0;
-      const gapLen = 5.0;
-      while (dist < metric.length) {
-        final next = math.min(dist + dashLen, metric.length);
-        canvas.drawPath(metric.extractPath(dist, next), paint);
-        dist += dashLen + gapLen;
-      }
+  void _drawDashedSegment(Canvas canvas, Offset a, Offset b, Paint paint) {
+    final total = (b - a).distance;
+    if (total <= 0) return;
+    final dir = (b - a) / total;
+    const dashLen = 6.0;
+    const gapLen = 4.2;
+    double dist = 0;
+    while (dist < total) {
+      final end = math.min(dist + dashLen, total);
+      canvas.drawLine(a + dir * dist, a + dir * end, paint);
+      dist += dashLen + gapLen;
     }
+  }
+
+  void _drawFilledArrow(
+    Canvas canvas,
+    Offset tip,
+    Offset dir,
+    Color color, {
+    double len = 8.0,
+    double halfW = 4.2,
+  }) {
+    final dLen = dir.distance;
+    if (dLen == 0) return;
+    final ux = dir.dx / dLen;
+    final uy = dir.dy / dLen;
+    final px = -uy;
+    final py = ux;
+    final base = Offset(tip.dx - ux * len, tip.dy - uy * len);
+    final p1 = Offset(base.dx + px * halfW, base.dy + py * halfW);
+    final p2 = Offset(base.dx - px * halfW, base.dy - py * halfW);
+    final path = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(p1.dx, p1.dy)
+      ..lineTo(p2.dx, p2.dy)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.fill,
+    );
   }
 
   @override
@@ -1482,7 +1845,7 @@ class _ChurchPlanPainter extends CustomPainter {
 }
 
 // ---------------------------------------------------------------------------
-// Chart 8: رشومات إفنوتي ناي نان (Compass + 7 numbered badges + 6 boxes)
+// Chart 8: رشومات إفنوتي ناي نان (Compass + curved counter-clockwise arcs + 7 stops)
 // ---------------------------------------------------------------------------
 class _CompassSignsChart extends StatelessWidget {
   const _CompassSignsChart({
@@ -1496,10 +1859,24 @@ class _CompassSignsChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final w = isWide ? 360.0 : 320.0;
+    const h = 300.0;
+
+    Widget posBadge(double u, double v, String text, {bool emphasis = false}) {
+      const s = 22.0;
+      return Positioned(
+        left: w * u - s / 2,
+        top: h * v - s / 2,
+        width: s,
+        height: s,
+        child: _GoldBadge(text: text, c: c, size: s, emphasis: emphasis),
+      );
+    }
+
     final compass = Center(
       child: Container(
-        width: isWide ? 360 : 320,
-        height: 290,
+        width: w,
+        height: h,
         decoration: BoxDecoration(
           color: c.surface,
           border: Border.all(color: c.hairline, width: 1),
@@ -1512,27 +1889,27 @@ class _CompassSignsChart extends StatelessWidget {
             ),
             // Cardinal direction labels
             Align(
-              alignment: const Alignment(0, -0.90),
+              alignment: const Alignment(0, -0.92),
               child: _PlanLabel('شرق', c: c, bold: true, accent: true),
             ),
             Align(
-              alignment: const Alignment(0, 0.90),
+              alignment: const Alignment(0, 0.92),
               child: _PlanLabel('غرب', c: c, bold: true, oxblood: true),
             ),
             Align(
-              alignment: const Alignment(0.88, 0),
+              alignment: const Alignment(0.90, 0),
               child: _PlanLabel('قبلي', c: c, bold: true),
             ),
             Align(
-              alignment: const Alignment(-0.88, 0),
+              alignment: const Alignment(-0.90, 0),
               child: _PlanLabel('بحري', c: c, bold: true),
             ),
             // Center: الكاهن
             Align(
               alignment: Alignment.center,
               child: Container(
-                width: 66,
-                height: 66,
+                width: 64,
+                height: 64,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: c.bg,
@@ -1550,41 +1927,21 @@ class _CompassSignsChart extends StatelessWidget {
                 ),
               ),
             ),
-            // 7 numbered badges in order on arrows
-            Align(
-              alignment: const Alignment(0.14, -0.52),
-              child: _GoldBadge(text: '١', c: c, size: 22),
-            ),
-            Align(
-              alignment: const Alignment(-0.14, -0.52),
-              child: _GoldBadge(text: '٥', c: c, size: 22),
-            ),
-            Align(
-              alignment: const Alignment(-0.48, -0.18),
-              child: _GoldBadge(text: '٢', c: c, size: 22),
-            ),
-            Align(
-              alignment: const Alignment(-0.48, 0.18),
-              child: _GoldBadge(text: '٦', c: c, size: 22),
-            ),
-            Align(
-              alignment: const Alignment(0.48, -0.18),
-              child: _GoldBadge(text: '٣', c: c, size: 22),
-            ),
-            Align(
-              alignment: const Alignment(0.48, 0.18),
-              child: _GoldBadge(text: '٧', c: c, size: 22),
-            ),
-            Align(
-              alignment: const Alignment(0, 0.54),
-              child: _GoldBadge(text: '٤', c: c, size: 22, emphasis: true),
-            ),
+            // 7 numbered stops matching the counter-clockwise liturgical sequence:
+            // ١ (East, no sign), ٢ (East -> North curve), ٣ (North/بحري),
+            // ٤ (West/غرب), ٥ (South/قبلي), ٦ (South -> East curve), ٧ (East completion)
+            posBadge(0.42, 0.21, '١'),
+            posBadge(0.32, 0.34, '٢'),
+            posBadge(0.28, 0.50, '٣'),
+            posBadge(0.50, 0.74, '٤', emphasis: true),
+            posBadge(0.72, 0.50, '٥'),
+            posBadge(0.68, 0.34, '٦'),
+            posBadge(0.58, 0.21, '٧'),
           ],
         ),
       ),
     );
 
-    // Put box 4 (باركا — اجوپ ايرون) at the bottom as specified
     final otherNodes = chart.nodes.where((n) => n.id != 'en_4').toList();
     final box4 = chart.nodes.where((n) => n.id == 'en_4').toList();
 
@@ -1639,27 +1996,61 @@ class _CompassPainter extends CustomPainter {
     final cx = size.width / 2;
     final cy = size.height / 2;
 
-    // 4 arrows from center outward
-    canvas.drawLine(Offset(cx, cy - 34), Offset(cx, 38), paint);
-    canvas.drawLine(Offset(cx, cy + 34), Offset(cx, size.height - 38), paint);
-    canvas.drawLine(Offset(cx + 34, cy), Offset(size.width - 54, cy), paint);
-    canvas.drawLine(Offset(cx - 34, cy), Offset(54, cy), paint);
+    // 4 cardinal arrows from center outward
+    canvas.drawLine(Offset(cx, cy - 33), Offset(cx, 40), paint);
+    canvas.drawLine(Offset(cx, cy + 33), Offset(cx, size.height - 40), paint);
+    canvas.drawLine(Offset(cx + 33, cy), Offset(size.width - 56, cy), paint);
+    canvas.drawLine(Offset(cx - 33, cy), Offset(56, cy), paint);
 
-    // Arrowheads
-    final head = Path()
-      ..moveTo(cx - 5, 45)
-      ..lineTo(cx, 38)
-      ..lineTo(cx + 5, 45)
-      ..moveTo(cx - 5, size.height - 45)
-      ..lineTo(cx, size.height - 38)
-      ..lineTo(cx + 5, size.height - 45)
-      ..moveTo(size.width - 61, cy - 5)
-      ..lineTo(size.width - 54, cy)
-      ..lineTo(size.width - 61, cy + 5)
-      ..moveTo(61, cy - 5)
-      ..lineTo(54, cy)
-      ..lineTo(61, cy + 5);
-    canvas.drawPath(head, paint);
+    _drawTip(canvas, Offset(cx, 38), const Offset(0, -1));
+    _drawTip(canvas, Offset(cx, size.height - 38), const Offset(0, 1));
+    _drawTip(canvas, Offset(size.width - 54, cy), const Offset(1, 0));
+    _drawTip(canvas, Offset(54, cy), const Offset(-1, 0));
+
+    // 4 counter-clockwise curved transition arcs around الكاهن
+    const arcR = 56.0;
+    final arcRect = Rect.fromCircle(center: Offset(cx, cy), radius: arcR);
+    const sweepDeg = -44.0;
+    for (final startDeg in [-113.0, 157.0, 67.0, -23.0]) {
+      final startRad = startDeg * math.pi / 180.0;
+      final sweepRad = sweepDeg * math.pi / 180.0;
+      canvas.drawArc(arcRect, startRad, sweepRad, false, paint);
+      final endRad = startRad + sweepRad;
+      final tip = Offset(
+        cx + arcR * math.cos(endRad),
+        cy + arcR * math.sin(endRad),
+      );
+      // Tangent direction for decreasing angle: (+sin(t), -cos(t))
+      final tangent = Offset(math.sin(endRad), -math.cos(endRad));
+      _drawTip(canvas, tip, tangent, len: 7.0, halfW: 3.6);
+    }
+  }
+
+  void _drawTip(
+    Canvas canvas,
+    Offset tip,
+    Offset dir, {
+    double len = 8.0,
+    double halfW = 4.2,
+  }) {
+    final d = dir.distance;
+    if (d == 0) return;
+    final ux = dir.dx / d;
+    final uy = dir.dy / d;
+    final px = -uy;
+    final py = ux;
+    final base = Offset(tip.dx - ux * len, tip.dy - uy * len);
+    final path = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(base.dx + px * halfW, base.dy + py * halfW)
+      ..lineTo(base.dx - px * halfW, base.dy - py * halfW)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = c.gold
+        ..style = PaintingStyle.fill,
+    );
   }
 
   @override
