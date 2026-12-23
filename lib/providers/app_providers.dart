@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/xopoc_repository.dart';
 import '../models/mardat_models.dart';
+import '../models/xopoc_models.dart';
 import '../services/audio_handler.dart';
 import '../services/storage_service.dart';
+import '../utils/coptic_calendar.dart';
 
 /// Overridden in main.dart once SharedPreferences, Catalog, and AudioService are initialized.
 final catalogProvider = Provider<MardatCatalog>(
@@ -244,3 +247,50 @@ class PlaybackController {
 final playbackControllerProvider = Provider<PlaybackController>((ref) {
   return PlaybackController(ref);
 });
+
+final xopocRepositoryProvider = Provider<XopocRepository>((ref) {
+  return XopocRepository();
+});
+
+/// Resolves today's Coptic date from device clock, persisting it and falling back
+/// to the last resolved Coptic date if the device date cannot be resolved.
+final todayCopticDateProvider = Provider<CopticDate>((ref) {
+  final storage = ref.watch(storageProvider);
+  try {
+    final now = DateTime.now();
+    if (now.year >= 2000 && now.year <= 2150) {
+      final computed = CopticDate.fromGregorian(now);
+      unawaited(storage.saveLastCopticDate(computed.toStorageString()));
+      return computed;
+    }
+  } catch (_) {}
+
+  final cached = CopticDate.tryParseStorage(storage.loadLastCopticDate());
+  if (cached != null) return cached;
+  return CopticDate.fromGregorian(DateTime(2026, 9, 11));
+});
+
+final dailyBundleProvider = FutureProvider<DailyBundle>((ref) {
+  return ref.watch(xopocRepositoryProvider).loadDailyBundle();
+});
+
+final dictionaryProvider = FutureProvider<List<DictionaryEntry>>((ref) {
+  return ref.watch(xopocRepositoryProvider).loadDictionary();
+});
+
+final encyclopediaProvider = FutureProvider<List<EncyclopediaTopic>>((ref) {
+  return ref.watch(xopocRepositoryProvider).loadEncyclopedia();
+});
+
+final passionWeekProvider = FutureProvider<List<PassionDay>>((ref) {
+  return ref.watch(xopocRepositoryProvider).loadPassionWeek();
+});
+
+final absolemodyProvider = FutureProvider<List<AbsolemodyBook>>((ref) {
+  return ref.watch(xopocRepositoryProvider).loadAbsolemody();
+});
+
+final servicesProvider = FutureProvider<List<ChurchService>>((ref) {
+  return ref.watch(xopocRepositoryProvider).loadServices();
+});
+

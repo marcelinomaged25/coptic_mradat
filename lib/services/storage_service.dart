@@ -95,4 +95,12 @@ class StorageService {
   Future<void> saveDefaultSpeed(double speed) async {
     await _prefs.setDouble(_kDefaultSpeed, speed);
   }
+
+  static const _kLastCopticDate = 'mardat_last_coptic_date';
+
+  String? loadLastCopticDate() => _prefs.getString(_kLastCopticDate);
+
+  Future<void> saveLastCopticDate(String encoded) async {
+    await _prefs.setString(_kLastCopticDate, encoded);
+  }
 }
