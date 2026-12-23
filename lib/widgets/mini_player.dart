@@ -8,8 +8,8 @@ import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
 import 'fade_route.dart';
 
-/// Docked white mini-player above the bottom navigation bar (never covers list content).
-/// Supports dismiss via trailing × button or downward swipe.
+/// Docked monochrome mini-player sitting cleanly above the floating capsule bottom nav.
+/// Dismissible via trailing × button or downward swipe.
 class MiniPlayerBar extends ConsumerWidget {
   const MiniPlayerBar({super.key});
 
@@ -37,7 +37,7 @@ class MiniPlayerBar extends ConsumerWidget {
       },
       child: Container(
         color: p.bgCanvas,
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+        padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
         child: Hero(
           tag: 'mardat_player_surface',
           flightShuttleBuilder: (context, _, _, _, _) => Material(
@@ -47,13 +47,13 @@ class MiniPlayerBar extends ConsumerWidget {
           child: Container(
             decoration: BoxDecoration(
               color: p.cardSurface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: p.border, width: 0.9),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.border, width: 1),
               boxShadow: [
                 BoxShadow(
                   color: p.shadowColor,
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
@@ -91,19 +91,21 @@ class MiniPlayerBar extends ConsumerWidget {
                                       }
                                     },
                               child: Container(
-                                width: 40,
-                                height: 40,
+                                width: 38,
+                                height: 38,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: p.gold,
+                                  color: p.primaryDark,
                                 ),
                                 child: CopticIcon(
                                   snapshot.isPlaying
                                       ? CopticSvgs.pause
                                       : CopticSvgs.play,
-                                  size: 18,
-                                  color: Colors.white,
+                                  size: 16,
+                                  color: p.isDark
+                                      ? const Color(0xFF121111)
+                                      : Colors.white,
                                 ),
                               ),
                             ),
@@ -144,13 +146,13 @@ class MiniPlayerBar extends ConsumerWidget {
                             child: Text(
                               '${formatDurationLatin(snapshot.position)} / ${formatDurationLatin(snapshot.duration)}',
                               style: textTheme.labelSmall?.copyWith(
-                                color: p.goldDark,
+                                color: p.ink,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 11,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 4),
                           Semantics(
                             button: true,
                             label: 'إغلاق المشغّل',
@@ -161,7 +163,7 @@ class MiniPlayerBar extends ConsumerWidget {
                                 padding: const EdgeInsets.all(6),
                                 child: CopticIcon(
                                   CopticSvgs.close,
-                                  size: 18,
+                                  size: 17,
                                   color: p.inkSecondary,
                                 ),
                               ),
@@ -172,11 +174,11 @@ class MiniPlayerBar extends ConsumerWidget {
                     ),
                     Stack(
                       children: [
-                        Container(height: 3, color: p.creamTint),
+                        Container(height: 2.5, color: p.creamTint),
                         FractionallySizedBox(
                           widthFactor: progress,
                           alignment: AlignmentDirectional.centerStart,
-                          child: Container(height: 3, color: p.gold),
+                          child: Container(height: 2.5, color: p.primaryDark),
                         ),
                       ],
                     ),

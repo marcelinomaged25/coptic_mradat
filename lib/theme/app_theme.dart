@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// Color tokens from the Figma Community "Coptic Learning App" design (1577060088455893175):
-/// Warm parchment (#F5F1E8), pure white cards (#FFFFFF), liturgical gold (#D4AF37),
-/// soft sky blue (#A7C7E7 / #8BB4D9), sandstone beige (#E8D7C3), and deep charcoal-brown ink (#2C2416).
+/// Color tokens from the Figma "Mobile eCommerce Clothing Store App Design" Styleguide (404:328):
+/// 01: #292526 (Deep Espresso Charcoal — primary dark buttons, active pills, floating capsule nav)
+/// 02: #787676 (Warm Medium Gray — secondary text & captions)
+/// 03: #A3A1A2 (Soft Gray — hints & subtle icons)
+/// 04: #F2F2F2 (Crisp Off-White — tinted surfaces & chips)
+/// 05: #121111 (Obsidian Black — bold headings)
+/// Canvas: #FFFFFF (Pure Crisp White)
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
     required this.bgCanvas,
     required this.cardSurface,
+    required this.primaryDark,
     required this.gold,
     required this.goldDark,
     required this.skyBlue,
@@ -17,6 +22,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.creamTint,
     required this.ink,
     required this.inkSecondary,
+    required this.inkMuted,
     required this.border,
     required this.shadowColor,
     required this.isDark,
@@ -24,6 +30,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   final Color bgCanvas;
   final Color cardSurface;
+  final Color primaryDark;
   final Color gold;
   final Color goldDark;
   final Color skyBlue;
@@ -33,59 +40,63 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color creamTint;
   final Color ink;
   final Color inkSecondary;
+  final Color inkMuted;
   final Color border;
   final Color shadowColor;
   final bool isDark;
 
-  // Semantic aliases so every screen stays cohesive without breaking references
   Color get background => bgCanvas;
   Color get bgTop => bgCanvas;
   Color get bgBottom => bgCanvas;
   Color get surfaceAlt => creamTint;
-  Color get cardStart => gold;
-  Color get cardEnd => goldDark;
+  Color get cardStart => isDark ? const Color(0xFF292526) : primaryDark;
+  Color get cardEnd => const Color(0xFF121111);
   Color get glassFill => cardSurface;
   Color get glassBorder => border;
-  Color get activeAccent => gold;
-  Color get cyanAccent => goldDark;
-  Color get oxblood => const Color(0xFFB24A3E);
+  Color get activeAccent => primaryDark;
+  Color get onPrimaryDark => isDark ? const Color(0xFF121111) : Colors.white;
+  Color get onActiveAccent => onPrimaryDark;
+  Color get cyanAccent => primaryDark;
+  Color get oxblood => const Color(0xFF8C2F2F);
   Color get hairline => border;
-  Color get searchFill => isDark ? const Color(0xFF2B241B) : Colors.white;
-  Color get activeTint => gold.withValues(alpha: 0.14);
+  Color get searchFill => isDark ? const Color(0xFF1E1C1D) : Colors.white;
+  Color get activeTint => primaryDark.withValues(alpha: 0.06);
 
-  /// Primary Figma template look: Warm Parchment, Liturgical Gold & Sky Blue
   static const light = AppPalette(
-    bgCanvas: Color(0xFFF5F1E8),
+    bgCanvas: Color(0xFFFFFFFF),
     cardSurface: Color(0xFFFFFFFF),
-    gold: Color(0xFFD4AF37),
-    goldDark: Color(0xFFB59024),
-    skyBlue: Color(0xFFA7C7E7),
-    skyBlueDark: Color(0xFF8BB4D9),
-    sandstone: Color(0xFFE8D7C3),
-    sandstoneDark: Color(0xFFD4C4B0),
-    creamTint: Color(0xFFEDE6D8),
-    ink: Color(0xFF2C2416),
-    inkSecondary: Color(0xFF6F6556),
-    border: Color(0xFFE6DEC9),
-    shadowColor: Color(0x162C2416),
+    primaryDark: Color(0xFF292526),
+    gold: Color(0xFFB8912F),
+    goldDark: Color(0xFF9E7A20),
+    skyBlue: Color(0xFF292526),
+    skyBlueDark: Color(0xFF121111),
+    sandstone: Color(0xFFF2F2F2),
+    sandstoneDark: Color(0xFFE5E5E5),
+    creamTint: Color(0xFFF2F2F2),
+    ink: Color(0xFF121111),
+    inkSecondary: Color(0xFF787676),
+    inkMuted: Color(0xFFA3A1A2),
+    border: Color(0xFFEAEAEA),
+    shadowColor: Color(0x0D121111),
     isDark: false,
   );
 
-  /// Warm dark church-night counterpart preserving gold, sky-blue, and sandstone accents
   static const dark = AppPalette(
-    bgCanvas: Color(0xFF17130E),
-    cardSurface: Color(0xFF231E17),
-    gold: Color(0xFFD4AF37),
-    goldDark: Color(0xFFE2C15A),
-    skyBlue: Color(0xFF5D84AB),
-    skyBlueDark: Color(0xFF476B8F),
-    sandstone: Color(0xFF3E3429),
-    sandstoneDark: Color(0xFF2F271F),
-    creamTint: Color(0xFF2B241C),
-    ink: Color(0xFFF5F1E8),
-    inkSecondary: Color(0xFFB6AB9A),
-    border: Color(0xFF383026),
-    shadowColor: Color(0x33000000),
+    bgCanvas: Color(0xFF121111),
+    cardSurface: Color(0xFF1D1B1C),
+    primaryDark: Color(0xFFFFFFFF),
+    gold: Color(0xFFC8A143),
+    goldDark: Color(0xFFD9B65B),
+    skyBlue: Color(0xFF292526),
+    skyBlueDark: Color(0xFF1D1B1C),
+    sandstone: Color(0xFF292526),
+    sandstoneDark: Color(0xFF1D1B1C),
+    creamTint: Color(0xFF292526),
+    ink: Color(0xFFFFFFFF),
+    inkSecondary: Color(0xFFA3A1A2),
+    inkMuted: Color(0xFF787676),
+    border: Color(0xFF2F2C2D),
+    shadowColor: Color(0x44000000),
     isDark: true,
   );
 
@@ -93,6 +104,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   AppPalette copyWith({
     Color? bgCanvas,
     Color? cardSurface,
+    Color? primaryDark,
     Color? gold,
     Color? goldDark,
     Color? skyBlue,
@@ -102,6 +114,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? creamTint,
     Color? ink,
     Color? inkSecondary,
+    Color? inkMuted,
     Color? border,
     Color? shadowColor,
     bool? isDark,
@@ -109,6 +122,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     return AppPalette(
       bgCanvas: bgCanvas ?? this.bgCanvas,
       cardSurface: cardSurface ?? this.cardSurface,
+      primaryDark: primaryDark ?? this.primaryDark,
       gold: gold ?? this.gold,
       goldDark: goldDark ?? this.goldDark,
       skyBlue: skyBlue ?? this.skyBlue,
@@ -118,6 +132,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       creamTint: creamTint ?? this.creamTint,
       ink: ink ?? this.ink,
       inkSecondary: inkSecondary ?? this.inkSecondary,
+      inkMuted: inkMuted ?? this.inkMuted,
       border: border ?? this.border,
       shadowColor: shadowColor ?? this.shadowColor,
       isDark: isDark ?? this.isDark,
@@ -130,6 +145,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     return AppPalette(
       bgCanvas: Color.lerp(bgCanvas, other.bgCanvas, t)!,
       cardSurface: Color.lerp(cardSurface, other.cardSurface, t)!,
+      primaryDark: Color.lerp(primaryDark, other.primaryDark, t)!,
       gold: Color.lerp(gold, other.gold, t)!,
       goldDark: Color.lerp(goldDark, other.goldDark, t)!,
       skyBlue: Color.lerp(skyBlue, other.skyBlue, t)!,
@@ -139,6 +155,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       creamTint: Color.lerp(creamTint, other.creamTint, t)!,
       ink: Color.lerp(ink, other.ink, t)!,
       inkSecondary: Color.lerp(inkSecondary, other.inkSecondary, t)!,
+      inkMuted: Color.lerp(inkMuted, other.inkMuted, t)!,
       border: Color.lerp(border, other.border, t)!,
       shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
       isDark: t < 0.5 ? isDark : other.isDark,
@@ -156,7 +173,7 @@ class AppTheme {
   static const String chantFont = 'NotoNaskhArabic';
 
   static const double pageMargin = 20.0;
-  static const Duration fadeDuration = Duration(milliseconds: 180);
+  static const Duration fadeDuration = Duration(milliseconds: 160);
 
   static ThemeData light() => _build(AppPalette.light, Brightness.light);
   static ThemeData dark() => _build(AppPalette.dark, Brightness.dark);
@@ -164,10 +181,10 @@ class AppTheme {
   static ThemeData _build(AppPalette p, Brightness brightness) {
     final baseScheme = ColorScheme(
       brightness: brightness,
-      primary: p.gold,
-      onPrimary: Colors.white,
-      secondary: p.skyBlue,
-      onSecondary: p.ink,
+      primary: p.primaryDark,
+      onPrimary: p.isDark ? const Color(0xFF121111) : Colors.white,
+      secondary: p.gold,
+      onSecondary: Colors.white,
       error: p.oxblood,
       onError: Colors.white,
       surface: p.cardSurface,
@@ -189,14 +206,14 @@ class AppTheme {
       textTheme: TextTheme(
         displaySmall: TextStyle(
           fontFamily: uiFont,
-          fontSize: 28,
+          fontSize: 26,
           fontWeight: FontWeight.w700,
           color: p.ink,
-          height: 1.28,
+          height: 1.25,
         ),
         headlineMedium: TextStyle(
           fontFamily: uiFont,
-          fontSize: 22,
+          fontSize: 21,
           fontWeight: FontWeight.w700,
           color: p.ink,
           height: 1.35,
@@ -204,13 +221,13 @@ class AppTheme {
         titleLarge: TextStyle(
           fontFamily: uiFont,
           fontSize: 18,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           color: p.ink,
           height: 1.4,
         ),
         titleMedium: TextStyle(
           fontFamily: uiFont,
-          fontSize: 16,
+          fontSize: 15,
           fontWeight: FontWeight.w600,
           color: p.ink,
           height: 1.45,
@@ -243,19 +260,18 @@ class AppTheme {
         ),
       ),
       sliderTheme: SliderThemeData(
-        trackHeight: 3.5,
-        activeTrackColor: p.gold,
-        inactiveTrackColor: p.creamTint,
-        thumbColor: p.gold,
-        overlayColor: p.gold.withValues(alpha: 0.18),
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
-        overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+        trackHeight: 3,
+        activeTrackColor: p.primaryDark,
+        inactiveTrackColor: p.border,
+        thumbColor: p.primaryDark,
+        overlayColor: p.primaryDark.withValues(alpha: 0.14),
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
       ),
       extensions: [p],
     );
   }
 
-  /// Chant text style in Noto Naskh Arabic: 20 / 23 / 26 sp with 1.9 line height.
   static TextStyle chantTextStyle(
     BuildContext context, {
     required int sizeStep,

@@ -42,7 +42,7 @@ class SettingsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(18),
                   child: _SettingBlock(
                     title: 'المظهر',
-                    subtitle: 'ورق دافئ وذهبي للنهار أو ليلي هادئ',
+                    subtitle: 'فاتح نقي للنهار أو داكن هادئ لليل',
                     child: _SegmentedChoice<ThemeMode>(
                       value: settings.themeMode,
                       items: const [
@@ -332,7 +332,7 @@ class _SegmentedChoice<T> extends StatelessWidget {
                   items[i].label,
                   style: textTheme.labelLarge?.copyWith(
                     color: items[i].value == value
-                        ? Colors.white
+                        ? p.onActiveAccent
                         : p.inkSecondary,
                   ),
                 ),

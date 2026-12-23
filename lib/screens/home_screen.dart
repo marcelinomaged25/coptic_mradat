@@ -6,299 +6,390 @@ import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 import '../utils/numerals.dart';
 import '../widgets/fade_route.dart';
-import '../widgets/figma_surfaces.dart';
-import 'absolemody_screen.dart';
 import 'daily_screens.dart';
 import 'dictionary_screen.dart';
 import 'encyclopedia_screen.dart';
 import 'guide_screen.dart';
 import 'items_screen.dart';
-import 'passion_week_screen.dart';
 import 'sections_screen.dart';
 import 'services_screen.dart';
 
-/// الرئيسية — Coptic Learning Figma Home:
-/// Curved sky-to-gold header with app launcher icon + inset "النهاردة" card,
-/// followed by white module cards on warm parchment (#F5F1E8).
-class HomeScreen extends ConsumerWidget {
+/// الرئيسية — modeled directly on the Figma eCommerce minimalist template (`409:1703`):
+/// - Clean white header with title + app launcher icon
+/// - Outlined search bar + #292526 dark square favourites button
+/// - Horizontal monochrome category pills
+/// - "النهاردة" daily card (آية اليوم + قول الآباء)
+/// - 2-column clean card grid for the 5 active categories + المفضلة
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.palette;
-    final textTheme = Theme.of(context).textTheme;
-    final catalog = ref.watch(catalogProvider);
-    final favourites = ref.watch(favouritesProvider);
-
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
-      children: [
-        // Curved-bottom Sky-Blue -> Gold Header with App Icon & Inset Daily Card
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [p.skyBlue, p.gold],
-            ),
-            borderRadius:
-                const BorderRadius.vertical(bottom: Radius.circular(34)),
-            boxShadow: [
-              BoxShadow(
-                color: p.shadowColor,
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppTheme.pageMargin,
-                16,
-                AppTheme.pageMargin,
-                22,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(13),
-                        child: Image.asset(
-                          'assets/images/app_icon.png',
-                          width: 46,
-                          height: 46,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'مردات وألحان الشماس',
-                              style: textTheme.headlineMedium?.copyWith(
-                                color: Colors.white,
-                                fontSize: 21,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'كتاب الشماس القبطي الأرثوذكسي',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.92),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  const TodayDailyCard(),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-        // Module Cards on Warm Parchment Canvas
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppTheme.pageMargin,
-            22,
-            AppTheme.pageMargin,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('الأقسام الرئيسية', style: textTheme.titleLarge),
-              const SizedBox(height: 12),
-              _CopticModuleCard(
-                title: 'مردات الشماس داخل الهيكل',
-                subtitle:
-                    '${toArabicIndic(catalog.sections.length)} طقوس · ${toArabicIndic(catalog.totalRiteItemRefs)} مرداً صوتياً ونصياً',
-                tileColor: p.gold,
-                iconColor: Colors.white,
-                svgIcon: CopticSvgs.censer,
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const SectionsScreen()),
-                ),
-              ),
-              const SizedBox(height: 12),
-              _CopticModuleCard(
-                title: 'دليل الشماس',
-                subtitle:
-                    '${toArabicIndic(catalog.topics.length)} مخططات طقسية وإيضاحات مصوّرة',
-                tileColor: p.skyBlue,
-                iconColor: Colors.white,
-                svgIcon: CopticSvgs.scroll,
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const GuideScreen()),
-                ),
-              ),
-              const SizedBox(height: 22),
-
-              Text('المكتبة والكتب الطقسية', style: textTheme.titleLarge),
-              const SizedBox(height: 12),
-              _CopticModuleCard(
-                title: 'الابصلمودية',
-                subtitle: 'سنوي وكيهكي · عربي وقبطي وقبطي معرب',
-                tileColor: p.gold,
-                iconColor: Colors.white,
-                badgeText: '١',
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const AbsolemodyScreen()),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _CopticModuleCard(
-                title: 'دلال أسبوع الآلام',
-                subtitle: '١٢ يوماً وليلة · السواعي والطروحات والقداس',
-                tileColor: p.sandstone,
-                iconColor: p.ink,
-                badgeText: '٢',
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const PassionWeekScreen()),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _CopticModuleCard(
-                title: 'خدمات طقسية',
-                subtitle: 'المعمودية · الإكليل · مسحة المرضى · الجناز',
-                tileColor: p.skyBlue,
-                iconColor: Colors.white,
-                badgeText: '٣',
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const ServicesScreen()),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _CopticModuleCard(
-                title: 'القاموس',
-                subtitle: '٦٤٨٤ مصطلحاً · بحث فوري في المصطلحات والشرح',
-                tileColor: p.sandstone,
-                iconColor: p.ink,
-                badgeText: '٤',
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const DictionaryScreen()),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _CopticModuleCard(
-                title: 'الموسوعة الكنسية',
-                subtitle: 'البطاركة · الحروف القبطية · النتيجة القبطية',
-                tileColor: p.skyBlue,
-                iconColor: Colors.white,
-                badgeText: '٥',
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(context, const EncyclopediaScreen()),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Favourites card
-              _CopticModuleCard(
-                title: 'المفضلة',
-                subtitle: favourites.isEmpty
-                    ? 'المردات المحفوظة للرجوع السريع'
-                    : '${toArabicIndic(favourites.length)} مردات محفوظة',
-                tileColor: p.creamTint,
-                iconColor: p.goldDark,
-                svgIcon: favourites.isNotEmpty
-                    ? CopticSvgs.bookmarkFilled
-                    : CopticSvgs.bookmarkOutline,
-                onTap: () => Navigator.of(context).push(
-                  editorialFadeRoute(
-                    context,
-                    const ItemsScreen(favouritesOnly: true),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _CopticModuleCard extends StatelessWidget {
-  const _CopticModuleCard({
-    required this.title,
-    required this.subtitle,
-    required this.tileColor,
-    required this.iconColor,
-    required this.onTap,
-    this.svgIcon,
-    this.badgeText,
-  });
-
-  final String title;
-  final String subtitle;
-  final Color tileColor;
-  final Color iconColor;
-  final VoidCallback onTap;
-  final String? svgIcon;
-  final String? badgeText;
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _selectedChip = 0;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
+    final catalog = ref.watch(catalogProvider);
+    final favourites = ref.watch(favouritesProvider);
 
-    return FigmaGlassCard(
-      borderRadius: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      onTap: onTap,
-      child: Row(
+    final allCards = [
+      (
+        id: 'mardat',
+        chipIndex: 1,
+        title: 'مردات الشماس داخل الهيكل',
+        meta:
+            '${toArabicIndic(catalog.sections.length)} طقوس · ${toArabicIndic(catalog.totalRiteItemRefs)} مرداً',
+        badge: toArabicIndic(catalog.totalRiteItemRefs),
+        svg: CopticSvgs.censer,
+        dark: true,
+        onTap: () => Navigator.of(context).push(
+          editorialFadeRoute(context, const SectionsScreen()),
+        ),
+      ),
+      (
+        id: 'guide',
+        chipIndex: 2,
+        title: 'دليل الشماس',
+        meta: '${toArabicIndic(catalog.topics.length)} مخططات طقسية',
+        badge: toArabicIndic(catalog.topics.length),
+        svg: CopticSvgs.scroll,
+        dark: false,
+        onTap: () => Navigator.of(context).push(
+          editorialFadeRoute(context, const GuideScreen()),
+        ),
+      ),
+      (
+        id: 'services',
+        chipIndex: 3,
+        title: 'خدمات طقسية',
+        meta: '٩ خدمات · ١١٧ بنداً',
+        badge: '٩',
+        svg: CopticSvgs.copticCross,
+        dark: false,
+        onTap: () => Navigator.of(context).push(
+          editorialFadeRoute(context, const ServicesScreen()),
+        ),
+      ),
+      (
+        id: 'dictionary',
+        chipIndex: 4,
+        title: 'القاموس',
+        meta: '٦٤٨٤ مصطلحاً وشرحاً',
+        badge: 'أ–ي',
+        svg: CopticSvgs.search,
+        dark: false,
+        onTap: () => Navigator.of(context).push(
+          editorialFadeRoute(context, const DictionaryScreen()),
+        ),
+      ),
+      (
+        id: 'encyclopedia',
+        chipIndex: 5,
+        title: 'الموسوعة الكنسية',
+        meta: 'البطاركة · الحروف · النتيجة',
+        badge: '٧',
+        svg: CopticSvgs.scroll,
+        dark: false,
+        onTap: () => Navigator.of(context).push(
+          editorialFadeRoute(context, const EncyclopediaScreen()),
+        ),
+      ),
+      (
+        id: 'favourites',
+        chipIndex: 0,
+        title: 'المفضلة',
+        meta: favourites.isEmpty
+            ? 'المردات المحفوظة'
+            : '${toArabicIndic(favourites.length)} مردات محفوظة',
+        badge: toArabicIndic(favourites.length),
+        svg: favourites.isNotEmpty
+            ? CopticSvgs.bookmarkFilled
+            : CopticSvgs.bookmarkOutline,
+        dark: false,
+        onTap: () => Navigator.of(context).push(
+          editorialFadeRoute(
+            context,
+            const ItemsScreen(favouritesOnly: true),
+          ),
+        ),
+      ),
+    ];
+
+    final visibleCards = _selectedChip == 0
+        ? allCards
+        : allCards.where((c) => c.chipIndex == _selectedChip).toList();
+
+    const chips = [
+      'الكل',
+      'المردات',
+      'الدليل',
+      'الخدمات',
+      'القاموس',
+      'الموسوعة',
+    ];
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppTheme.pageMargin,
+          16,
+          AppTheme.pageMargin,
+          28,
+        ),
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: tileColor,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: svgIcon != null
-                ? CopticIcon(svgIcon!, size: 24, color: iconColor)
-                : Text(
-                    badgeText ?? '',
-                    style: TextStyle(
-                      fontFamily: AppTheme.uiFont,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                      color: iconColor,
+          // Top Header Row (matching ecom_home.png: greeting + bold name + app icon avatar)
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'كتاب الشماس القبطي الأرثوذكسي',
+                      style: textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'مردات وألحان الشماس',
+                      style: textTheme.displaySmall?.copyWith(fontSize: 22),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/images/app_icon.png',
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // Search Bar + Dark #292526 Square Action Button (exact ecom_home.png row)
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => Navigator.of(context).push(
+                    editorialFadeRoute(context, const ItemsScreen()),
+                  ),
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: p.searchFill,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: p.border, width: 1),
+                    ),
+                    child: Row(
+                      children: [
+                        CopticIcon(
+                          CopticSvgs.search,
+                          size: 19,
+                          color: p.inkMuted,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'ابحث في المردات...',
+                            style: textTheme.bodyMedium
+                                ?.copyWith(color: p.inkMuted),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: textTheme.titleMedium),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: textTheme.bodyMedium?.copyWith(fontSize: 13),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
+              ),
+              const SizedBox(width: 12),
+              Semantics(
+                button: true,
+                label: 'المفضلة',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => Navigator.of(context).push(
+                    editorialFadeRoute(
+                      context,
+                      const ItemsScreen(favouritesOnly: true),
+                    ),
+                  ),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF292526),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const CopticIcon(
+                      CopticSvgs.bookmarkOutline,
+                      size: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Horizontal Monochrome Category Pills (exact ecom_home.png strip)
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: chips.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, idx) {
+                final active = _selectedChip == idx;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => setState(() => _selectedChip = idx),
+                  child: AnimatedContainer(
+                    duration: AppTheme.fadeDuration,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: active ? const Color(0xFF292526) : p.cardSurface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: active ? const Color(0xFF292526) : p.border,
+                        width: 1,
+                      ),
+                    ),
+                    child: Text(
+                      chips[idx],
+                      style: TextStyle(
+                        fontFamily: AppTheme.uiFont,
+                        fontSize: 13,
+                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        color: active ? Colors.white : p.ink,
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
-          const SizedBox(width: 8),
-          CopticIcon(
-            CopticSvgs.chevronLeft,
-            size: 18,
-            color: p.inkSecondary,
+          const SizedBox(height: 18),
+
+          // Daily "النهاردة" Card (آية اليوم + قول الآباء only)
+          const TodayDailyCard(),
+          const SizedBox(height: 20),
+
+          // 2-Column Minimalist Card Grid (matching ecom_home.png product grid)
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: visibleCards.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 14,
+              childAspectRatio: 0.92,
+            ),
+            itemBuilder: (context, index) {
+              final card = visibleCards[index];
+              final isDarkCard = card.dark && !p.isDark;
+              final bg = isDarkCard ? const Color(0xFF292526) : p.cardSurface;
+              final titleColor = isDarkCard ? Colors.white : p.ink;
+              final subColor =
+                  isDarkCard ? const Color(0xFFA3A1A2) : p.inkSecondary;
+
+              return Container(
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isDarkCard ? const Color(0xFF292526) : p.border,
+                    width: 1,
+                  ),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: card.onTap,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: isDarkCard
+                                      ? Colors.white.withValues(alpha: 0.14)
+                                      : p.creamTint,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: CopticIcon(
+                                  card.svg,
+                                  size: 20,
+                                  color: isDarkCard ? Colors.white : p.ink,
+                                ),
+                              ),
+                              Text(
+                                card.badge,
+                                style: TextStyle(
+                                  fontFamily: AppTheme.uiFont,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDarkCard
+                                      ? const Color(0xFFD9B65B)
+                                      : p.goldDark,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          Text(
+                            card.title,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: titleColor,
+                              fontWeight: FontWeight.w700,
+                              height: 1.35,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            card.meta,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: subColor,
+                              fontSize: 11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

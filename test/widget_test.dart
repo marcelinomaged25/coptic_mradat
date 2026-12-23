@@ -6,7 +6,7 @@ import 'package:coptic_mradat/services/audio_handler.dart';
 import 'package:coptic_mradat/services/storage_service.dart';
 import 'package:coptic_mradat/utils/coptic_calendar.dart';
 import 'package:coptic_mradat/utils/numerals.dart';
-import 'package:coptic_mradat/widgets/three_track_reader.dart';
+import 'package:coptic_mradat/widgets/liturgical_turns_reader.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,19 +68,41 @@ void main() {
     expect({s1, s2, s3}.length, 3);
   });
 
-  test('3-track hymn parser cleanly separates عربي / قبطي / قبطي معرب',
+  test('LiturgicalTurnParser splits speaker turns and preserves all text',
       () async {
-    final abs = await XopocRepository().loadAbsolemody();
-    final sample = abs.first.days.first.items[1]; // تين ثينو
-    final tracks = HymnTracks.parse(body: sample.body, coptic: sample.coptic);
-    expect(tracks.availableTracks, [
-      HymnTrackKind.arabic,
-      HymnTrackKind.coptic,
-      HymnTrackKind.copticArabic,
-    ]);
-    expect(tracks.arabic.isNotEmpty, isTrue);
-    expect(tracks.coptic.isNotEmpty, isTrue);
-    expect(tracks.copticArabic.isNotEmpty, isTrue);
+    final services = await XopocRepository().loadServices();
+    expect(services, isNotEmpty);
+
+    // Real liturgical service text with priest, deacon, and congregation turns
+    const sample = 'يقول الكاهن:\nالسلام لجميعكم.\n'
+        'يجاوبه الشعب:\nولروحك أيضاً.\n'
+        'الشماس:\nصلوا من أجل السلام الكامل.';
+    final turns = LiturgicalTurnParser.parse(sample);
+    expect(turns.length, 3);
+    expect(turns[0].role, SpeakerRole.priest);
+    expect(turns[0].text, contains('السلام لجميعكم'));
+    expect(turns[1].role, SpeakerRole.congregation);
+    expect(turns[1].text, contains('ولروحك أيضاً'));
+    expect(turns[2].role, SpeakerRole.deacon);
+    expect(turns[2].text, contains('صلوا من أجل السلام الكامل'));
+
+    // Fallback when no speaker markers exist
+    final plain = LiturgicalTurnParser.parse('صلاة عامة بدون متحدث محدد.');
+    expect(plain.length, 1);
+    expect(plain.first.role, SpeakerRole.service);
+    expect(plain.first.role.label, 'الخدمة');
+    expect(plain.first.text, 'صلاة عامة بدون متحدث محدد.');
+
+    // Verify parser handles all real services.json entries without dropping text
+    int multiTurnCount = 0;
+    for (final svc in services) {
+      for (final part in svc.parts) {
+        final parsed = LiturgicalTurnParser.parse(part.body);
+        expect(parsed, isNotEmpty);
+        if (parsed.length > 1) multiTurnCount++;
+      }
+    }
+    expect(multiTurnCount, greaterThan(0));
   });
 
   test('All offline JSON bundles load cleanly including 119 patriarchs',
@@ -99,7 +121,8 @@ void main() {
     expect(popes.entries.length, 119);
   });
 
-  testWidgets('Home renders النهاردة with آية اليوم & قول الآباء only, no offline label',
+  testWidgets(
+      'Home renders النهاردة with آية اليوم & قول الآباء only, no excluded sections',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -136,6 +159,8 @@ void main() {
     expect(find.text('قول الأب'), findsNothing);
     expect(find.text('السنكسار'), findsNothing);
     expect(find.text('الدفنار'), findsNothing);
+    expect(find.text('الابصلمودية'), findsNothing);
+    expect(find.text('دلال أسبوع الآلام'), findsNothing);
     expect(find.textContaining('بدون إنترنت'), findsNothing);
     expect(find.textContaining('بدون نت'), findsNothing);
   });

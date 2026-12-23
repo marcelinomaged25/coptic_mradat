@@ -184,7 +184,7 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                                           ? FontWeight.w700
                                           : FontWeight.w500,
                                       color: active
-                                          ? Colors.white
+                                          ? p.onActiveAccent
                                           : p.cyanAccent,
                                     ),
                                   ),

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/mardat_models.dart';
 import '../theme/app_theme.dart';
 
-/// Soft parchment/gold pill tag matching the Coptic Figma design (`Faith` pill style).
+/// Minimalist language chip: subtle oxblood tint for Coptic, soft #F2F2F2 pill for Arabic.
 class LangChip extends StatelessWidget {
   const LangChip({super.key, required this.lang});
 
@@ -17,8 +17,8 @@ class LangChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: isCoptic ? p.gold.withValues(alpha: 0.16) : p.creamTint,
-        borderRadius: BorderRadius.circular(20),
+        color: isCoptic ? p.oxblood.withValues(alpha: 0.1) : p.creamTint,
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         lang.labelAr,
@@ -26,7 +26,7 @@ class LangChip extends StatelessWidget {
           fontFamily: AppTheme.uiFont,
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: isCoptic ? p.goldDark : p.inkSecondary,
+          color: isCoptic ? p.oxblood : p.inkSecondary,
           height: 1.3,
         ),
       ),

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 
-/// Clean white 2-tab rounded-top bottom navigation bar (الرئيسية & الإعدادات)
-/// matching the Coptic Learning Figma design.
+/// Signature floating dark capsule Bottom Navigation Bar (#292526, rounded-full)
+/// directly matching `ecom_home.png`, with ONLY 2 tabs: الرئيسية & الإعدادات.
 class EditorialBottomNav extends StatelessWidget {
   const EditorialBottomNav({
     super.key,
@@ -24,35 +24,38 @@ class EditorialBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: p.cardSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: p.border, width: 0.8)),
-        boxShadow: [
-          BoxShadow(
-            color: p.shadowColor,
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
+    return ColoredBox(
+      color: p.bgCanvas,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              for (int i = 0; i < _tabs.length; i++)
-                Expanded(
-                  child: _NavTabButton(
-                    label: _tabs[i].label,
-                    svg: _tabs[i].svg,
-                    selected: i == currentIndex,
-                    onTap: () => onSelect(i),
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 6, 24, 12),
+          child: Container(
+            height: 60,
+            decoration: BoxDecoration(
+              color: const Color(0xFF292526),
+              borderRadius: BorderRadius.circular(40),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x28121111),
+                  blurRadius: 18,
+                  offset: Offset(0, 6),
                 ),
-            ],
+              ],
+            ),
+            child: Row(
+              children: [
+                for (int i = 0; i < _tabs.length; i++)
+                  Expanded(
+                    child: _CapsuleTabButton(
+                      label: _tabs[i].label,
+                      svg: _tabs[i].svg,
+                      selected: i == currentIndex,
+                      onTap: () => onSelect(i),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -60,8 +63,8 @@ class EditorialBottomNav extends StatelessWidget {
   }
 }
 
-class _NavTabButton extends StatelessWidget {
-  const _NavTabButton({
+class _CapsuleTabButton extends StatelessWidget {
+  const _CapsuleTabButton({
     required this.label,
     required this.svg,
     required this.selected,
@@ -75,36 +78,41 @@ class _NavTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final color = selected ? Colors.white : p.inkSecondary;
+    final fg = selected ? Colors.white : const Color(0xFFA3A1A2);
 
     return InkWell(
+      borderRadius: BorderRadius.circular(40),
       onTap: onTap,
-      child: Center(
-        child: AnimatedContainer(
-          duration: AppTheme.fadeDuration,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            color: selected ? p.gold : Colors.transparent,
-          ),
-          child: Row(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CopticIcon(svg, size: 19, color: color),
+              CopticIcon(svg, size: 19, color: fg),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: AppTheme.uiFont,
-                  fontSize: 14,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: color,
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: fg,
                 ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 4),
+          AnimatedContainer(
+            duration: AppTheme.fadeDuration,
+            width: selected ? 5 : 0,
+            height: selected ? 5 : 0,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }

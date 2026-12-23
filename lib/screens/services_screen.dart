@@ -10,8 +10,8 @@ import '../utils/numerals.dart';
 import '../widgets/editorial_header.dart';
 import '../widgets/fade_route.dart';
 import '../widgets/figma_surfaces.dart';
+import '../widgets/liturgical_turns_reader.dart';
 import '../widgets/mini_player.dart';
-import '../widgets/three_track_reader.dart';
 
 /// خدمات طقسية — 9 church services (117 parts of full rite text).
 class ServicesScreen extends ConsumerWidget {
@@ -244,7 +244,6 @@ class _ServiceReaderScreenState extends ConsumerState<ServiceReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
-    final tracks = HymnTracks.parse(body: widget.part.body);
 
     return Scaffold(
       body: FigmaBackdrop(
@@ -257,11 +256,10 @@ class _ServiceReaderScreenState extends ConsumerState<ServiceReaderScreen> {
                 kicker: '${widget.serviceTitle} · الشاشة تبقى مضاءة',
                 title: widget.part.title,
                 showBack: true,
-                tone: HeaderBannerTone.sky,
               ),
               Expanded(
-                child: ThreeTrackHymnReader(
-                  tracks: tracks,
+                child: LiturgicalTurnsReader(
+                  rawBody: widget.part.body,
                   textSizeStep: settings.textSizeStep,
                   largeReader: true,
                 ),

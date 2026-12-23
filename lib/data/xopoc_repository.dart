@@ -10,8 +10,6 @@ class XopocRepository {
 
   List<DictionaryEntry>? _dictionary;
   List<EncyclopediaTopic>? _encyclopedia;
-  List<PassionDay>? _passionWeek;
-  List<AbsolemodyBook>? _absolemody;
   List<ChurchService>? _services;
   DailyBundle? _daily;
 
@@ -71,26 +69,6 @@ class XopocRepository {
         .map((e) => EncyclopediaTopic.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
     return _encyclopedia!;
-  }
-
-  Future<List<PassionDay>> loadPassionWeek() async {
-    if (_passionWeek != null) return _passionWeek!;
-    final raw = await rootBundle.loadString('$_base/passion_week.json');
-    final list = (jsonDecode(raw) as Map<String, dynamic>)['days'] as List;
-    _passionWeek = list
-        .map((e) => PassionDay.fromJson(e as Map<String, dynamic>))
-        .toList(growable: false);
-    return _passionWeek!;
-  }
-
-  Future<List<AbsolemodyBook>> loadAbsolemody() async {
-    if (_absolemody != null) return _absolemody!;
-    final raw = await rootBundle.loadString('$_base/absolemody.json');
-    final list = (jsonDecode(raw) as Map<String, dynamic>)['books'] as List;
-    _absolemody = list
-        .map((e) => AbsolemodyBook.fromJson(e as Map<String, dynamic>))
-        .toList(growable: false);
-    return _absolemody!;
   }
 
   Future<List<ChurchService>> loadServices() async {

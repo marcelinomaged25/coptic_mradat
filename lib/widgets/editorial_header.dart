@@ -10,8 +10,8 @@ enum HeaderBannerTone {
   sandstone,
 }
 
-/// Signature curved-bottom header banner (rounded-b-[32px]) from the Coptic Figma design,
-/// with circular translucent back button and optional search bar inside.
+/// Minimalist crisp white top header matching the Figma eCommerce Detail & Checkout screens:
+/// Circular 40x40 bordered back button, bold #121111 title, subtle #787676 kicker, hairline bottom.
 class EditorialHeader extends StatelessWidget {
   const EditorialHeader({
     super.key,
@@ -39,41 +39,16 @@ class EditorialHeader extends StatelessWidget {
     final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
-    final List<Color> gradientColors = switch (tone) {
-      HeaderBannerTone.gold => [p.gold, p.goldDark],
-      HeaderBannerTone.goldSky => [p.skyBlue, p.gold],
-      HeaderBannerTone.sandstone => [p.sandstone, p.sandstoneDark],
-      HeaderBannerTone.sky => [p.skyBlue, p.skyBlueDark],
-    };
-
-    final bool lightText =
-        tone != HeaderBannerTone.sandstone || p.isDark;
-    final fgColor = lightText ? Colors.white : p.ink;
-    final subColor = lightText
-        ? Colors.white.withValues(alpha: 0.88)
-        : p.inkSecondary;
-
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: gradientColors,
-        ),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
-        boxShadow: [
-          BoxShadow(
-            color: p.shadowColor,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: p.bgCanvas,
+        border: Border(bottom: BorderSide(color: p.border, width: 1)),
       ),
       padding: const EdgeInsets.fromLTRB(
         AppTheme.pageMargin,
-        14,
+        12,
         AppTheme.pageMargin,
-        18,
+        14,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,14 +70,13 @@ class EditorialHeader extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: lightText
-                            ? Colors.white.withValues(alpha: 0.24)
-                            : p.cardSurface.withValues(alpha: 0.65),
+                        color: p.cardSurface,
+                        border: Border.all(color: p.border, width: 1),
                       ),
                       child: CopticIcon(
                         CopticSvgs.backRtl,
-                        size: 20,
-                        color: fgColor,
+                        size: 19,
+                        color: p.ink,
                       ),
                     ),
                   ),
@@ -116,10 +90,7 @@ class EditorialHeader extends StatelessWidget {
                     if (kicker != null) ...[
                       Text(
                         kicker!,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: subColor,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: textTheme.labelSmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -127,7 +98,7 @@ class EditorialHeader extends StatelessWidget {
                     ],
                     Text(
                       title,
-                      style: textTheme.headlineMedium?.copyWith(color: fgColor),
+                      style: textTheme.headlineMedium,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -141,7 +112,7 @@ class EditorialHeader extends StatelessWidget {
             ],
           ),
           if (bottom != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             bottom!,
           ],
         ],

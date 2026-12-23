@@ -282,14 +282,6 @@ final encyclopediaProvider = FutureProvider<List<EncyclopediaTopic>>((ref) {
   return ref.watch(xopocRepositoryProvider).loadEncyclopedia();
 });
 
-final passionWeekProvider = FutureProvider<List<PassionDay>>((ref) {
-  return ref.watch(xopocRepositoryProvider).loadPassionWeek();
-});
-
-final absolemodyProvider = FutureProvider<List<AbsolemodyBook>>((ref) {
-  return ref.watch(xopocRepositoryProvider).loadAbsolemody();
-});
-
 final servicesProvider = FutureProvider<List<ChurchService>>((ref) {
   return ref.watch(xopocRepositoryProvider).loadServices();
 });

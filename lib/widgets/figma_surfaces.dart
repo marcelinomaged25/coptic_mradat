@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Warm parchment canvas (#F5F1E8 in light mode, warm dark church-night in dark mode).
+/// Clean pure white (#FFFFFF) canvas matching the Figma eCommerce template.
 class FigmaBackdrop extends StatelessWidget {
   const FigmaBackdrop({super.key, required this.child});
 
@@ -10,21 +10,20 @@ class FigmaBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     return ColoredBox(
-      color: p.bgCanvas,
+      color: context.palette.bgCanvas,
       child: child,
     );
   }
 }
 
-/// Clean elevated white card matching the Coptic Learning Figma design (rounded 22-24px, soft shadow).
+/// Crisp minimalist bordered card (#FFFFFF with 1px #EAEAEA hairline) from the Figma eCommerce UI.
 class FigmaGlassCard extends StatelessWidget {
   const FigmaGlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.borderRadius = 22,
+    this.borderRadius = 16,
     this.highlighted = false,
     this.onTap,
   });
@@ -39,19 +38,19 @@ class FigmaGlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
 
-    final box = Container(
+    return Container(
       decoration: BoxDecoration(
-        color: highlighted ? p.gold.withValues(alpha: 0.12) : p.cardSurface,
+        color: highlighted ? p.creamTint : p.cardSurface,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: highlighted ? p.gold : p.border.withValues(alpha: 0.65),
-          width: highlighted ? 1.4 : 0.8,
+          color: highlighted ? p.primaryDark : p.border,
+          width: highlighted ? 1.3 : 1,
         ),
         boxShadow: [
           BoxShadow(
             color: p.shadowColor,
-            blurRadius: 14,
-            offset: const Offset(0, 5),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -68,12 +67,10 @@ class FigmaGlassCard extends StatelessWidget {
         ),
       ),
     );
-
-    return box;
   }
 }
 
-/// Featured white module card with gold accent border/elevation used for primary books & rites.
+/// High-contrast #292526 dark card matching the Figma primary action buttons & dark accents.
 class FigmaSlopedCard extends StatelessWidget {
   const FigmaSlopedCard({
     super.key,
@@ -93,35 +90,23 @@ class FigmaSlopedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final tint = accentColor ?? p.gold;
+    final fill = accentColor ?? (p.isDark ? p.cardSurface : p.primaryDark);
 
     return Container(
       height: height,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: highlighted
-              ? [p.gold, p.goldDark]
-              : [tint, Color.lerp(tint, p.ink, 0.12)!],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: tint.withValues(alpha: 0.28),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        color: fill,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.border, width: p.isDark ? 1 : 0),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
             child: child,
           ),
         ),
