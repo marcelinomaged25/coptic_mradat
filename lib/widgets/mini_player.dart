@@ -36,7 +36,7 @@ class MiniPlayerBar extends ConsumerWidget {
         }
       },
       child: Container(
-        color: p.bgCanvas,
+        color: Colors.transparent,
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
         child: Hero(
           tag: 'mardat_player_surface',
@@ -46,9 +46,9 @@ class MiniPlayerBar extends ConsumerWidget {
           ),
           child: Container(
             decoration: BoxDecoration(
-              color: p.cardSurface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: p.border, width: 1),
+              color: p.glassFill,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: p.glassBorder, width: 1),
               boxShadow: [
                 BoxShadow(
                   color: p.shadowColor,

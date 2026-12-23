@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/coptic_icons.dart';
 
-/// Sleek 2-tab Coptic capsule dock inspired by the attached ToyCad layout (zero shadows/gradients).
+/// Translucent glassy 2-tab bottom dock matching the Dark Mode NFT app aesthetic.
 class EditorialBottomNav extends StatelessWidget {
   const EditorialBottomNav({
     super.key,
@@ -20,21 +20,39 @@ class EditorialBottomNav extends StatelessWidget {
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Container(
-      color: p.bgCanvas,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: p.isDark
+              ? [const Color(0xE62E1B4E), const Color(0xFF190E2D)]
+              : [const Color(0xF5FFFFFF), const Color(0xFFF1EBF9)],
+        ),
+        border: Border(
+          top: BorderSide(
+            color: p.isDark
+                ? const Color(0x38FFFFFF)
+                : p.border,
+            width: 1,
+          ),
+        ),
+      ),
       padding: EdgeInsets.fromLTRB(
         AppTheme.pageMargin,
-        8,
+        10,
         AppTheme.pageMargin,
         bottomInset + 10,
       ),
       child: Container(
-        height: 58,
-        padding: const EdgeInsets.all(5),
+        height: 54,
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: const Color(0xFF14161B),
-          borderRadius: BorderRadius.circular(30),
+          color: p.isDark
+              ? const Color(0x4D140A26)
+              : const Color(0xFFEBE4F5),
+          borderRadius: BorderRadius.circular(28),
           border: Border.all(
-            color: p.isDark ? p.border : const Color(0xFF14161B),
+            color: p.isDark ? const Color(0x28FFFFFF) : p.border,
             width: 1,
           ),
         ),
@@ -45,7 +63,7 @@ class EditorialBottomNav extends StatelessWidget {
                 label: 'الرئيسية',
                 svg: CopticSvgs.copticCross,
                 selected: currentIndex == 0,
-                gold: p.gold,
+                p: p,
                 onTap: () => onSelect(0),
               ),
             ),
@@ -55,7 +73,7 @@ class EditorialBottomNav extends StatelessWidget {
                 label: 'الإعدادات',
                 svg: CopticSvgs.settings,
                 selected: currentIndex == 1,
-                gold: p.gold,
+                p: p,
                 onTap: () => onSelect(1),
               ),
             ),
@@ -71,19 +89,21 @@ class _NavTab extends StatelessWidget {
     required this.label,
     required this.svg,
     required this.selected,
-    required this.gold,
+    required this.p,
     required this.onTap,
   });
 
   final String label;
   final String svg;
   final bool selected;
-  final Color gold;
+  final AppPalette p;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? const Color(0xFF14161B) : const Color(0xFFA6AEBC);
+    final fg = selected
+        ? Colors.white
+        : (p.isDark ? const Color(0xFFC5B8DC) : p.inkSecondary);
     return InkWell(
       borderRadius: BorderRadius.circular(24),
       onTap: onTap,
@@ -91,7 +111,11 @@ class _NavTab extends StatelessWidget {
         duration: AppTheme.fadeDuration,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? gold : Colors.transparent,
+          gradient: selected
+              ? LinearGradient(
+                  colors: [p.primaryDark, p.skyBlue],
+                )
+              : null,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(

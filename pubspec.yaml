@@ -31,6 +31,12 @@ flutter:
     - assets/data/xopoc/
     - assets/audio/
     - assets/images/app_icon.png
+    - assets/images/card_mardat.jpg
+    - assets/images/card_guide.jpg
+    - assets/images/card_services.jpg
+    - assets/images/card_encyclopedia.jpg
+    - assets/images/card_dictionary.jpg
+    - assets/images/card_favorites.jpg
 
   fonts:
     - family: IBMPlexSansArabic

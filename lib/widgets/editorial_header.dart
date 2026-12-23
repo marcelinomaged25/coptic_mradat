@@ -41,8 +41,8 @@ class EditorialHeader extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: p.bgCanvas,
-        border: Border(bottom: BorderSide(color: p.border, width: 1)),
+        color: p.glassFill,
+        border: Border(bottom: BorderSide(color: p.glassBorder, width: 1)),
       ),
       padding: const EdgeInsets.fromLTRB(
         AppTheme.pageMargin,

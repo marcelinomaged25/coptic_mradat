@@ -46,57 +46,60 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final bool isDark;
 
   Color get background => bgCanvas;
-  Color get bgTop => bgCanvas;
-  Color get bgBottom => bgCanvas;
+  Color get bgTop => isDark ? const Color(0xFF28164A) : const Color(0xFFF0EAF9);
+  Color get bgBottom => isDark ? const Color(0xFF130B24) : const Color(0xFFF7F4FC);
   Color get surfaceAlt => creamTint;
-  Color get cardStart => isDark ? const Color(0xFF1C1F26) : const Color(0xFF101828);
-  Color get cardEnd => isDark ? const Color(0xFF1C1F26) : const Color(0xFF101828);
-  Color get glassFill => cardSurface;
-  Color get glassBorder => border;
-  Color get activeAccent => isDark ? gold : primaryDark;
-  Color get onPrimaryDark => isDark ? const Color(0xFF14161B) : const Color(0xFFF6F1E6);
-  Color get onActiveAccent => onPrimaryDark;
-  Color get cyanAccent => gold;
-  Color get oxblood => isDark ? const Color(0xFFD86060) : const Color(0xFF8C2F2F);
+  Color get cardStart => isDark ? const Color(0xFF3A2264) : const Color(0xFF2C194F);
+  Color get cardEnd => isDark ? const Color(0xFF241540) : const Color(0xFF1A0F31);
+  Color get glassFill =>
+      isDark ? const Color(0xCC271940) : const Color(0xE6FFFFFF);
+  Color get glassBorder =>
+      isDark ? const Color(0x40FFFFFF) : const Color(0xFFD9CEE9);
+  Color get activeAccent => isDark ? primaryDark : primaryDark;
+  Color get onPrimaryDark => Colors.white;
+  Color get onActiveAccent => Colors.white;
+  Color get cyanAccent => isDark ? const Color(0xFFA78BFA) : primaryDark;
+  Color get oxblood => isDark ? const Color(0xFFFF6B7B) : const Color(0xFF8C2F2F);
   Color get hairline => border;
-  Color get searchFill => cardSurface;
-  Color get activeTint => gold.withValues(alpha: 0.10);
+  Color get searchFill =>
+      isDark ? const Color(0xB3281A42) : const Color(0xFFFFFFFF);
+  Color get activeTint => primaryDark.withValues(alpha: isDark ? 0.20 : 0.10);
 
   static const light = AppPalette(
-    bgCanvas: Color(0xFFF6F1E6),
-    cardSurface: Color(0xFFFCF9F2),
-    primaryDark: Color(0xFF101828),
+    bgCanvas: Color(0xFFF5F2FA),
+    cardSurface: Color(0xFFFFFFFF),
+    primaryDark: Color(0xFF5E35B1),
     gold: Color(0xFFB8912F),
     goldDark: Color(0xFF96731E),
-    skyBlue: Color(0xFF101828),
-    skyBlueDark: Color(0xFF101828),
-    sandstone: Color(0xFFEFE8D7),
-    sandstoneDark: Color(0xFFE2D7BE),
-    creamTint: Color(0xFFEFE8D7),
-    ink: Color(0xFF101828),
-    inkSecondary: Color(0xFF5B6472),
-    inkMuted: Color(0xFF7B8494),
-    border: Color(0xFFDAD0BA),
-    shadowColor: Colors.transparent,
+    skyBlue: Color(0xFF7E57C2),
+    skyBlueDark: Color(0xFF512DA8),
+    sandstone: Color(0xFFECE6F6),
+    sandstoneDark: Color(0xFFE0D6F0),
+    creamTint: Color(0xFFECE6F6),
+    ink: Color(0xFF1A102B),
+    inkSecondary: Color(0xFF5B4F70),
+    inkMuted: Color(0xFF827699),
+    border: Color(0xFFDDD4EC),
+    shadowColor: Color(0x183A1C6B),
     isDark: false,
   );
 
   static const dark = AppPalette(
-    bgCanvas: Color(0xFF14161B),
-    cardSurface: Color(0xFF1C1F26),
-    primaryDark: Color(0xFFD9B24A),
-    gold: Color(0xFFD9B24A),
-    goldDark: Color(0xFFE7C86B),
-    skyBlue: Color(0xFF1C1F26),
-    skyBlueDark: Color(0xFF14161B),
-    sandstone: Color(0xFF222631),
-    sandstoneDark: Color(0xFF1C1F26),
-    creamTint: Color(0xFF222631),
-    ink: Color(0xFFF2EEE4),
-    inkSecondary: Color(0xFFA6AEBC),
-    inkMuted: Color(0xFF7D8594),
-    border: Color(0xFF2D323E),
-    shadowColor: Colors.transparent,
+    bgCanvas: Color(0xFF1A0F2E),
+    cardSurface: Color(0xFF281942),
+    primaryDark: Color(0xFF9765FF),
+    gold: Color(0xFFE2BD62),
+    goldDark: Color(0xFFF2D485),
+    skyBlue: Color(0xFF7B61FF),
+    skyBlueDark: Color(0xFF5A3DB8),
+    sandstone: Color(0xFF332152),
+    sandstoneDark: Color(0xFF24163D),
+    creamTint: Color(0xFF332152),
+    ink: Color(0xFFFFFFFF),
+    inkSecondary: Color(0xFFC5B8DC),
+    inkMuted: Color(0xFF9586B3),
+    border: Color(0xFF453166),
+    shadowColor: Color(0x55080214),
     isDark: true,
   );
 
