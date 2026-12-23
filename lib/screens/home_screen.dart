@@ -29,7 +29,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _searchController = TextEditingController();
-  int _selectedChip = 0;
 
   @override
   void dispose() {
@@ -128,11 +127,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     ];
 
-    final visibleCards = _selectedChip == 0
-        ? allCards
-        : allCards.where((c) => c.group == _selectedChip).toList();
-
-    const chips = ['الكل', 'القداس والخدمة', 'المعرفة واللغة'];
+    final visibleCards = allCards;
 
     return SafeArea(
       bottom: false,
@@ -236,54 +231,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
           const SizedBox(height: 16),
-
-          // ToyCad-style Capsule Segmented Switcher Bar
-          Container(
-            height: 44,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: p.cardSurface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: p.border, width: 1),
-            ),
-            child: Row(
-              children: [
-                for (int idx = 0; idx < chips.length; idx++)
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => setState(() => _selectedChip = idx),
-                      child: AnimatedContainer(
-                        duration: AppTheme.fadeDuration,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: _selectedChip == idx
-                              ? p.activeAccent
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          chips[idx],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: AppTheme.uiFont,
-                            fontSize: 12.5,
-                            fontWeight: _selectedChip == idx
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: _selectedChip == idx
-                                ? p.onActiveAccent
-                                : p.inkSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
 
           // Clean Hairline Search Bar
           Container(
